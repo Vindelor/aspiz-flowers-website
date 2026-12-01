@@ -1,7 +1,26 @@
+from decimal import Decimal
+
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
+from django.utils.text import Truncator
+from django.utils import timezone
+from django.utils.safestring import mark_safe
 
 from .models import Order, OrderItem
+
+
+def fmt_dt(value):
+    """Local-time 'YYYY-MM-DD HH:MM' (same clock as the order's Created at)."""
+    if not value:
+        return "-"
+    return timezone.localtime(value).strftime("%Y-%m-%d %H:%M")
+
+
+def money(value):
+    """Admin-only price formatting, e.g. 18,000.00 ₺"""
+    return f"{(value or Decimal('0')):,.2f} ₺"
 
 # Status.choices carries the Turkish labels shown to shoppers (Kargoda,
 # Teslim Edildi, ...). The admin panel is English-only per store policy,
@@ -27,19 +46,121 @@ class StatusAdminFilter(admin.SimpleListFilter):
         return queryset.filter(status=self.value()) if self.value() else queryset
 
 
+class OrderItemStatusFilter(StatusAdminFilter):
+    """Same status filter, but for the OrderItem list (status lives on the order)."""
+
+    def queryset(self, request, queryset):
+        return queryset.filter(order__status=self.value()) if self.value() else queryset
+
+
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    readonly_fields = ("product", "quantity", "unit_price")
+    fields = ("product", "quantity", "unit_price", "line_total_display")
+    readonly_fields = ("product", "quantity", "unit_price", "line_total_display")
+
+    @admin.display(description="Line total")
+    def line_total_display(self, obj):
+        return money(obj.line_total) if obj.pk else "-"
 
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "status_en", "total", "whatsapp_notified", "created_at")
-    list_filter = (StatusAdminFilter, "whatsapp_notified")
-    search_fields = ("id", "user__username", "user__phone")
+    list_display = (
+        "id", "customer", "phone", "address_short", "items_summary",
+        "total_quantity", "total_display", "status_en", "whatsapp_notified", "created_at",
+    )
+    list_filter = (StatusAdminFilter, "whatsapp_notified", "created_at")
+    search_fields = (
+        "id", "user__username", "user__phone", "user__first_name",
+        "user__last_name", "user__address", "items__product__name",
+    )
+    date_hierarchy = "created_at"
+    list_select_related = ("user",)
+    fieldsets = (
+        (None, {"fields": ("user", "status", "whatsapp_notified", "created_at")}),
+        ("Customer info", {
+            "fields": ("customer_name", "phone", "address", "customer_since", "customer_last_login"),
+        }),
+        ("Order summary", {"fields": ("total_quantity", "total_display")}),
+    )
+    readonly_fields = (
+        "created_at", "customer_name", "phone", "address", "customer_since",
+        "customer_last_login", "total_quantity", "total_display",
+    )
     inlines = [OrderItemInline]
     actions = ["cancel_orders", "resend_whatsapp"]
+
+    def get_queryset(self, request):
+        # Prefetch items so the Items / Qty / Total columns don't run one
+        # query per row.
+        return super().get_queryset(request).prefetch_related("items__product")
+
+    @admin.display(description="Customer", ordering="user__first_name")
+    def customer(self, obj):
+        if not obj.user_id:
+            return "-"
+        user = obj.user
+        url = reverse("admin:accounts_user_change", args=[user.pk])
+        return format_html('<a href="{}">{}</a>', url, user.get_full_name() or user.username)
+
+    @admin.display(description="Name")
+    def customer_name(self, obj):
+        if not obj.user_id:
+            return "-"
+        return obj.user.get_full_name() or obj.user.username
+
+    @admin.display(description="Phone", ordering="user__phone")
+    def phone(self, obj):
+        return obj.user.phone if obj.user_id else "-"
+
+    @admin.display(description="Address")
+    def address(self, obj):
+        # Full address (line breaks kept) - used on the order page.
+        if not obj.user_id or not obj.user.address.strip():
+            return "-"
+        lines = obj.user.address.strip().splitlines()
+        return format_html_join(mark_safe("<br>"), "{}", ((line,) for line in lines))
+
+    @admin.display(description="Address", ordering="user__address")
+    def address_short(self, obj):
+        addr = (obj.user.address or "").strip() if obj.user_id else ""
+        if not addr:
+            return "-"
+        return format_html('<span title="{}">{}</span>', addr, Truncator(addr).chars(35))
+
+    @admin.display(description="Registered")
+    def customer_since(self, obj):
+        return fmt_dt(obj.user.date_joined) if obj.user_id else "-"
+
+    @admin.display(description="Last login")
+    def customer_last_login(self, obj):
+        return fmt_dt(obj.user.last_login) if obj.user_id else "-"
+
+    @admin.display(description="Items")
+    def items_summary(self, obj):
+        if not obj.pk:
+            return "-"
+        items = list(obj.items.all())
+        if not items:
+            return "-"
+        shown = [(i.product.name, i.quantity) for i in items[:5]]
+        html = format_html_join(
+            mark_safe("<br>"), '<span style="white-space:nowrap">{} × {}</span>', shown
+        )
+        if len(items) > 5:
+            return format_html("{}<br>+{} more", html, len(items) - 5)
+        return html
+
+    @admin.display(description="Total qty")
+    def total_quantity(self, obj):
+        return sum(i.quantity for i in obj.items.all()) if obj.pk else "-"
+
+    @admin.display(description="Total")
+    def total_display(self, obj):
+        if not obj.pk:
+            return "-"
+        return format_html('<span style="white-space:nowrap">{}</span>', money(obj.total))
 
     def save_model(self, request, obj, form, change):
         # Picking "Cancelled" in the status dropdown used to skip restocking
@@ -98,3 +219,67 @@ class OrderAdmin(admin.ModelAdmin):
             if send_order_notification(order):
                 sent += 1
         self.message_user(request, f"WhatsApp notification sent for {sent} of {queryset.count()} order(s).")
+
+
+@admin.register(OrderItem)
+class OrderItemAdmin(admin.ModelAdmin):
+    """
+    Read-only "who bought what, and how much" report — one row per product
+    line. Editing is left to the Order page (which keeps stock in sync).
+    """
+
+    list_display = (
+        "order_ref", "customer", "phone", "address_short", "product", "quantity",
+        "unit_price", "line_total_display", "order_status", "order_date",
+    )
+    list_filter = (OrderItemStatusFilter, "order__created_at", "product__category")
+    search_fields = (
+        "order__id", "order__user__username", "order__user__phone",
+        "order__user__first_name", "order__user__last_name", "order__user__address",
+        "product__name", "product__sku",
+    )
+    date_hierarchy = "order__created_at"
+    list_select_related = ("order__user", "product")
+    ordering = ("-order__created_at", "-id")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="Order", ordering="order_id")
+    def order_ref(self, obj):
+        return f"#{obj.order_id}"
+
+    @admin.display(description="Customer", ordering="order__user__username")
+    def customer(self, obj):
+        user = obj.order.user
+        url = reverse("admin:accounts_user_change", args=[user.pk])
+        return format_html('<a href="{}">{}</a>', url, user.get_full_name() or user.username)
+
+    @admin.display(description="Address", ordering="order__user__address")
+    def address_short(self, obj):
+        addr = (obj.order.user.address or "").strip()
+        if not addr:
+            return "-"
+        return format_html('<span title="{}">{}</span>', addr, Truncator(addr).chars(35))
+
+    @admin.display(description="Phone", ordering="order__user__phone")
+    def phone(self, obj):
+        return obj.order.user.phone
+
+    @admin.display(description="Line total")
+    def line_total_display(self, obj):
+        return money(obj.line_total)
+
+    @admin.display(description="Status", ordering="order__status")
+    def order_status(self, obj):
+        return STATUS_LABELS_EN.get(obj.order.status, obj.order.status)
+
+    @admin.display(description="Ordered at", ordering="order__created_at")
+    def order_date(self, obj):
+        return obj.order.created_at

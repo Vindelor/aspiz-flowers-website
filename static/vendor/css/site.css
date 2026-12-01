@@ -503,8 +503,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   transition: var(--transition);
 }
 
+/* NOTE: padding must NOT change here. The header is position:sticky (in normal
+   flow), so changing its height at scrollY>100 shifts the page, pushes scrollY
+   back under 100, un-toggles .active and loops = visible page jitter. */
 .header-complex.active .main-header.glass-floating-oval {
-  padding: 12px 0;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
 }
 
@@ -692,9 +694,7 @@ html.dark-mode .glass-floating-oval .search-box {
     padding: 14px 0;
   }
 
-  .header-complex.active .main-header.glass-floating-oval {
-    padding: 10px 0;
-  }
+  /* (no padding change on .active - see note above, it caused scroll jitter) */
 
   .main-header .container {
     flex-wrap: wrap;
