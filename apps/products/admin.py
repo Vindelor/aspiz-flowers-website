@@ -1,5 +1,8 @@
 from django import forms
 from django.contrib import admin
+from django.db.models import Min
+from django.utils.html import format_html_join
+from django.utils.safestring import mark_safe
 
 from .models import Category, PriceTier, Product, ProductImage
 
@@ -169,7 +172,7 @@ class PriceTierInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "sku", "category", "popular_order", "new_order", "deal_order", "badge_order", "stock_quantity", "stock_state", "badge_en", "is_active")
+    list_display = ("name", "sku", "category", "price_tiers_display", "popular_order", "new_order", "deal_order", "badge_order", "stock_quantity", "stock_state", "badge_en", "is_active")
     list_filter = ("category", BadgeAdminFilter, "is_active")
     list_editable = ("popular_order", "new_order", "deal_order", "badge_order", "stock_quantity", "is_active")  # quick daily edit without opening the product
     search_fields = ("name", "sku")
@@ -190,6 +193,31 @@ class ProductAdmin(admin.ModelAdmin):
         }),
         ("Status", {"fields": ("is_active",)}),
     )
+
+    def get_queryset(self, request):
+        # Prefetch category + price tiers so the Price column doesn't run extra
+        # queries per row; _min_price lets the column be sorted.
+        return (
+            super().get_queryset(request)
+            .select_related("category")
+            .prefetch_related("price_tiers")
+            .annotate(_min_price=Min("price_tiers__price"))
+        )
+
+    @admin.display(description="Price (per piece)", ordering="_min_price")
+    def price_tiers_display(self, obj):
+        tiers = sorted(obj.price_tiers.all(), key=lambda t: t.min_quantity)
+        if not tiers:
+            return "-"
+        rows = [
+            (t.min_quantity, "DM" if t.price is None else f"{t.price:.2f} ₺")
+            for t in tiers
+        ]
+        return format_html_join(
+            mark_safe("<br>"),
+            '<span style="white-space:nowrap">{}+ : <b>{}</b></span>',
+            rows,
+        )
 
     @admin.display(description="Stock status")
     def stock_state(self, obj):
