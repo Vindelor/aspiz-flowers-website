@@ -1,3 +1,4 @@
+
 import re
 from decimal import Decimal
 
@@ -7,6 +8,7 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.http import HttpResponseRedirect
+
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.text import Truncator
@@ -26,6 +28,7 @@ def fmt_dt(value):
 def money(value):
     """Admin-only price formatting, e.g. 18,000.00 ₺"""
     return f"{(value or Decimal('0')):,.2f} ₺"
+
 
 def phone_search_digits(term):
     """If `term` is a (complete, valid) Turkish phone number typed in any style
@@ -59,6 +62,7 @@ class PhoneSearchMixin:
         as_digits, _ = super().get_search_results(request, base, national)
         # pk__in sub-queries: no duplicate rows from the items/orders joins.
         return queryset.filter(Q(pk__in=as_typed.values("pk")) | Q(pk__in=as_digits.values("pk"))), False
+
 
 
 # Status.choices carries the Turkish labels shown to shoppers (Kargoda,
@@ -95,6 +99,7 @@ class OrderItemStatusFilter(StatusAdminFilter):
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
+
     # Items are display-only here. Deleting a row would remove the item
     # without giving its quantity back to stock (only Order.cancel() does
     # that), and adding one would bypass the stock checks done at checkout.
@@ -145,6 +150,7 @@ class OrderAdminForm(forms.ModelForm):
 
 @admin.register(Order)
 class OrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
+
     list_display = (
         "id", "customer", "phone", "address_short", "items_summary",
         "total_quantity", "total_display", "status_en", "whatsapp_notified", "created_at",
@@ -154,8 +160,10 @@ class OrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
         "id", "user__username", "user__phone", "user__first_name",
         "user__last_name", "user__address", "items__product__name",
     )
+
     list_select_related = ("user",)
     form = OrderAdminForm
+
     fieldsets = (
         (None, {"fields": ("user", "status", "whatsapp_notified", "created_at")}),
         ("Customer info", {
@@ -330,7 +338,9 @@ class OrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
 
 
 @admin.register(OrderItem)
+
 class OrderItemAdmin(PhoneSearchMixin, admin.ModelAdmin):
+
     """
     Read-only "who bought what, and how much" report — one row per product
     line. Editing is left to the Order page (which keeps stock in sync).
@@ -346,6 +356,9 @@ class OrderItemAdmin(PhoneSearchMixin, admin.ModelAdmin):
         "order__user__first_name", "order__user__last_name", "order__user__address",
         "product__name", "product__sku",
     )
+
+    date_hierarchy = "order__created_at"
+
     list_select_related = ("order__user", "product")
     ordering = ("-order__created_at", "-id")
 
