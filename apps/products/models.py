@@ -3,7 +3,9 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from django.db import models
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.urls import reverse
 from django.utils.text import slugify
 from PIL import Image, ImageOps
@@ -256,7 +258,14 @@ class ProductImage(models.Model):
         """
         img = Image.open(self.image)
         img = ImageOps.exif_transpose(img)  # fix sideways phone photos
-        if img.mode != "RGB":
+        # Keep transparency (cut-out PNGs): WEBP supports an alpha channel, and
+        # flattening to RGB turned every transparent area solid black.
+        has_alpha = img.mode in ("RGBA", "LA", "PA") or (
+            img.mode == "P" and "transparency" in img.info
+        )
+        if has_alpha:
+            img = img.convert("RGBA")
+        elif img.mode != "RGB":
             img = img.convert("RGB")
 
         img.thumbnail((MAX_DIMENSION, MAX_DIMENSION), Image.LANCZOS)
@@ -269,12 +278,54 @@ class ProductImage(models.Model):
         self.image = ContentFile(buffer.read(), name=f"{original_name}.webp")
 
     def save(self, *args, **kwargs):
-        if self.image and self._state.adding:
+        # The image was just uploaded (new row) or swapped for another file
+        # (existing row): in both cases the file arrives un-saved
+        # (_committed is False) and has to be compressed. A plain re-save, or a
+        # rename done by the admin form, keeps an already-stored file and is
+        # left alone.
+        old_name = None
+        if self.pk and not self._state.adding:
+            old_name = (
+                ProductImage.objects.filter(pk=self.pk)
+                .values_list("image", flat=True).first()
+            )
+        if self.image and (self._state.adding or not self.image._committed):
             self._compress()
         super().save(*args, **kwargs)
+
+        # Replaced photo: remove the previous file so the disk doesn't fill up
+        # with old copies - unless another row still points at it. Done after
+        # the save, so a failed save never loses the old photo.
+        if old_name and old_name != self.image.name:
+            still_used = ProductImage.objects.filter(image=old_name).exclude(pk=self.pk).exists()
+            if not still_used:
+                self.image.storage.delete(old_name)
         if self.is_primary:
             # keep exactly one primary image per product
             ProductImage.objects.filter(product=self.product).exclude(pk=self.pk).update(is_primary=False)
+
+
+@receiver(post_delete, sender=ProductImage)
+def delete_image_file(sender, instance, **kwargs):
+    """
+    Remove the photo's file from disk when its row is deleted - whether it was
+    removed on its own (Delete tick in the admin) or together with its
+    product (cascade). Without this every deleted photo stays on disk forever.
+
+    The file is only removed once the surrounding transaction has committed
+    (so a rolled-back delete never loses a photo), and only if no other row
+    still points at the same file.
+    """
+    name = instance.image.name if instance.image else ""
+    if not name:
+        return
+    storage = instance.image.storage
+
+    def _remove():
+        if not ProductImage.objects.filter(image=name).exists():
+            storage.delete(name)
+
+    transaction.on_commit(_remove)
 
 
 class PriceTier(models.Model):
@@ -305,24 +356,51 @@ class PriceTier(models.Model):
     def is_contact_price(self):
         return self.price is None
 
-    def clean(self):
-        if self.product_id is None:
+    @staticmethod
+    def validate_tier_set(rows):
+        """
+        Validate a product's WHOLE price table at once.
+
+        rows: iterable of (min_quantity, price) pairs, price=None meaning "DM".
+        Rules:
+          * only the highest-quantity tier may be DM (blank price);
+          * among tiers that have a price, more units must cost strictly less.
+
+        Takes plain values (not DB rows) so the admin can validate exactly what
+        was submitted in the form. Comparing each row against what is currently
+        saved gives wrong answers whenever several rows change in one save.
+        """
+        rows = sorted(rows, key=lambda r: r[0])
+        if not rows:
             return
 
-        # Fewer units must never cost less than more units (contact-only
-        # tiers have no numeric price, so they're skipped on both sides).
-        if self.price is not None:
-            higher_tiers = PriceTier.objects.filter(
-                product=self.product, min_quantity__gt=self.min_quantity
-            ).exclude(pk=self.pk).exclude(price__isnull=True)
-            if higher_tiers.filter(price__gte=self.price).exists():
-                raise ValidationError("Daha yüksek kademelerin fiyatı bu kademeye eşit veya daha düşük olmalıdır.")
+        top_qty = rows[-1][0]
+        for qty, price in rows:
+            if price is None and qty != top_qty:
+                raise ValidationError(
+                    f"Only the highest tier can be left as DM: the {qty}+ tier has no price, "
+                    f"but a higher tier ({top_qty}+) exists."
+                )
 
-        # A contact-only ("DM") tier only makes sense as the highest-quantity
-        # tier — every lower tier must still have a real, checkout-usable price.
-        if self.price is None:
-            lower_tiers_without_price = PriceTier.objects.filter(
-                product=self.product, min_quantity__lt=self.min_quantity, price__isnull=True
-            ).exclude(pk=self.pk)
-            if lower_tiers_without_price.exists():
-                raise ValidationError("Fiyat tablosunda yalnızca en yüksek kademe (en yüksek minimum miktar) boş (DM) bırakılabilir.")
+        priced = [(qty, price) for qty, price in rows if price is not None]
+        for (low_qty, low_price), (high_qty, high_price) in zip(priced, priced[1:]):
+            if high_price >= low_price:
+                raise ValidationError(
+                    f"More units must cost less: the {high_qty}+ tier ({high_price:.2f}) "
+                    f"must be lower than the {low_qty}+ tier ({low_price:.2f})."
+                )
+
+    def clean(self):
+        # Inside the admin inline the whole table is validated by the formset
+        # (see PriceTierInlineFormSet), using the submitted values; running this
+        # per row against the database would compare against stale data.
+        if getattr(self, "_validated_by_formset", False):
+            return
+        if self.product_id is None or self.min_quantity is None:
+            return
+        others = (
+            PriceTier.objects.filter(product=self.product)
+            .exclude(pk=self.pk)
+            .values_list("min_quantity", "price")
+        )
+        self.validate_tier_set([*others, (self.min_quantity, self.price)])

@@ -1,7 +1,12 @@
+import re
 from decimal import Decimal
 
+import phonenumbers
+from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.db.models import Q
+from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.text import Truncator
@@ -21,6 +26,40 @@ def fmt_dt(value):
 def money(value):
     """Admin-only price formatting, e.g. 18,000.00 ₺"""
     return f"{(value or Decimal('0')):,.2f} ₺"
+
+def phone_search_digits(term):
+    """If `term` is a (complete, valid) Turkish phone number typed in any style
+    ("+90 555 123 45 67", "0555 123 45 67", ...), return its 10 national digits
+    ("5551234567"), which is a substring of every way such a number is stored
+    ("905551234567", "05551234567", "5551234567"). Otherwise None."""
+    term = (term or "").strip()
+    if not term or not re.fullmatch(r"[+\d\s()\-]+", term):
+        return None
+    try:
+        parsed = phonenumbers.parse(term, "TR")
+    except phonenumbers.NumberParseException:
+        return None
+    if not phonenumbers.is_valid_number(parsed) or phonenumbers.region_code_for_number(parsed) != "TR":
+        return None
+    return str(parsed.national_number)
+
+
+class PhoneSearchMixin:
+    """Admin search normally splits the text into words and each word must be
+    a substring of a field, so "+90 555 123 45 67" never matches the stored
+    "905551234567". When the search text is a valid phone number, also search
+    for its national digits. Normal text searches are left untouched."""
+
+    def get_search_results(self, request, queryset, search_term):
+        national = phone_search_digits(search_term)
+        if not national:
+            return super().get_search_results(request, queryset, search_term)
+        base = self.model._default_manager.all()
+        as_typed, _ = super().get_search_results(request, base, search_term)
+        as_digits, _ = super().get_search_results(request, base, national)
+        # pk__in sub-queries: no duplicate rows from the items/orders joins.
+        return queryset.filter(Q(pk__in=as_typed.values("pk")) | Q(pk__in=as_digits.values("pk"))), False
+
 
 # Status.choices carries the Turkish labels shown to shoppers (Kargoda,
 # Teslim Edildi, ...). The admin panel is English-only per store policy,
@@ -56,16 +95,56 @@ class OrderItemStatusFilter(StatusAdminFilter):
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
+    # Items are display-only here. Deleting a row would remove the item
+    # without giving its quantity back to stock (only Order.cancel() does
+    # that), and adding one would bypass the stock checks done at checkout.
+    # To undo an order, cancel it - that restocks everything.
+    can_delete = False
     fields = ("product", "quantity", "unit_price", "line_total_display")
     readonly_fields = ("product", "quantity", "unit_price", "line_total_display")
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
     @admin.display(description="Line total")
     def line_total_display(self, obj):
         return money(obj.line_total) if obj.pk else "-"
 
 
+class OrderAdminForm(forms.ModelForm):
+    """
+    Refuses a Cancelled -> active status change up front when the items are
+    no longer in stock, so the admin sees a normal form error instead of a
+    "saved successfully" banner for a change that was not applied.
+    """
+
+    class Meta:
+        model = Order
+        fields = "__all__"
+
+    def clean(self):
+        cleaned = super().clean()
+        new_status = cleaned.get("status")
+        if (
+            self.instance.pk
+            and "status" in self.changed_data
+            and self.initial.get("status") == Order.Status.CANCELLED
+            and new_status
+            and new_status != Order.Status.CANCELLED
+        ):
+            for item in self.instance.items.select_related("product"):
+                if item.product.stock_quantity < item.quantity:
+                    self.add_error(
+                        "status",
+                        f"Not enough stock to re-open this order: '{item.product.name}' "
+                        f"has only {item.product.stock_quantity} left (needs {item.quantity}).",
+                    )
+                    break
+        return cleaned
+
+
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
     list_display = (
         "id", "customer", "phone", "address_short", "items_summary",
         "total_quantity", "total_display", "status_en", "whatsapp_notified", "created_at",
@@ -75,8 +154,8 @@ class OrderAdmin(admin.ModelAdmin):
         "id", "user__username", "user__phone", "user__first_name",
         "user__last_name", "user__address", "items__product__name",
     )
-    date_hierarchy = "created_at"
     list_select_related = ("user",)
+    form = OrderAdminForm
     fieldsets = (
         (None, {"fields": ("user", "status", "whatsapp_notified", "created_at")}),
         ("Customer info", {
@@ -163,22 +242,51 @@ class OrderAdmin(admin.ModelAdmin):
         return format_html('<span style="white-space:nowrap">{}</span>', money(obj.total))
 
     def save_model(self, request, obj, form, change):
-        # Picking "Cancelled" in the status dropdown used to skip restocking
-        # (only the bulk action did it). Route it through Order.cancel().
-        if change and "status" in form.changed_data and obj.status == Order.Status.CANCELLED:
-            obj.status = form.initial.get("status", Order.Status.PENDING)
-            obj.cancel()
-            return
-        if change and "status" in form.changed_data and form.initial.get("status") == Order.Status.CANCELLED:
+        # Status changes involving "Cancelled" must go through Order.cancel()
+        # / Order.reopen() so stock stays in sync. Those methods only write
+        # `status`, so every other field edited in the same submit
+        # (whatsapp_notified, user, ...) is saved afterwards with a normal
+        # save - previously it was silently dropped.
+        status_changed = change and "status" in form.changed_data
+        old_status = form.initial.get("status")
+
+        if status_changed and obj.status == Order.Status.CANCELLED:
+            obj.status = old_status or Order.Status.PENDING
+            obj.cancel()  # restocks, sets obj.status = CANCELLED
+        elif status_changed and old_status == Order.Status.CANCELLED:
             # Un-cancelling: stock has to be taken again (or the change refused).
             new_status = obj.status
             try:
                 obj.reopen(new_status)
             except ValidationError as exc:
+                # Only reachable if stock ran out between form validation and
+                # now (race). Keep it cancelled, still save the other fields.
                 obj.status = Order.Status.CANCELLED
-                messages.error(request, f"Status not changed: {exc.messages[0]}")
-            return
+                request._order_status_refused = True
+                messages.error(
+                    request,
+                    f"Status not changed: {exc.messages[0]} Other changes were saved.",
+                )
         super().save_model(request, obj, form, change)
+
+    def response_change(self, request, obj):
+        # Don't follow an error with Django's green "changed successfully".
+        if getattr(request, "_order_status_refused", False):
+            return HttpResponseRedirect(request.get_full_path())
+        return super().response_change(request, obj)
+
+    def get_deleted_objects(self, objs, request):
+        # Django asks every related model's admin for delete permission before
+        # it lets an order be deleted. OrderItemAdmin refuses all deletes (an
+        # item must never be removed on its own: that would skip the restock),
+        # which made deleting any order - single or via the bulk action -
+        # impossible (403). The items of an order are legitimately removed
+        # together with it, and delete_model / delete_queryset below restock
+        # them first, so that one permission check is waived here. Deleting
+        # an item from its own admin pages stays blocked.
+        deleted, model_count, perms_needed, protected = super().get_deleted_objects(objs, request)
+        perms_needed.difference_update({OrderItem._meta.verbose_name})
+        return deleted, model_count, perms_needed, protected
 
     def delete_model(self, request, obj):
         # Deleting an order that is still holding stock must give it back.
@@ -222,7 +330,7 @@ class OrderAdmin(admin.ModelAdmin):
 
 
 @admin.register(OrderItem)
-class OrderItemAdmin(admin.ModelAdmin):
+class OrderItemAdmin(PhoneSearchMixin, admin.ModelAdmin):
     """
     Read-only "who bought what, and how much" report — one row per product
     line. Editing is left to the Order page (which keeps stock in sync).
@@ -238,7 +346,6 @@ class OrderItemAdmin(admin.ModelAdmin):
         "order__user__first_name", "order__user__last_name", "order__user__address",
         "product__name", "product__sku",
     )
-    date_hierarchy = "order__created_at"
     list_select_related = ("order__user", "product")
     ordering = ("-order__created_at", "-id")
 
