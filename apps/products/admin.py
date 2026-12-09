@@ -159,10 +159,37 @@ class PriceTierAdminForm(forms.ModelForm):
         model = PriceTier
         fields = "__all__"
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The price table is validated as a whole by PriceTierInlineFormSet;
+        # skip the per-row, database-based check in PriceTier.clean().
+        self.instance._validated_by_formset = True
+
+
+class PriceTierInlineFormSet(forms.BaseInlineFormSet):
+    """Checks the price table exactly as submitted (all rows together), so
+    several rows can be changed in one save and a new product (not in the
+    database yet) is validated too."""
+
+    def clean(self):
+        super().clean()  # duplicate min_quantity etc.
+        if any(self.errors):
+            return  # fix the individual row errors first
+        rows = []
+        for form in self.forms:
+            data = getattr(form, "cleaned_data", None)
+            if not data or data.get("DELETE"):
+                continue
+            if data.get("min_quantity") is None:
+                continue  # untouched extra row
+            rows.append((data["min_quantity"], data.get("price")))
+        PriceTier.validate_tier_set(rows)
+
 
 class PriceTierInline(admin.TabularInline):
     model = PriceTier
     form = PriceTierAdminForm
+    formset = PriceTierInlineFormSet
     extra = 1
     fields = ("min_quantity", "price")
     # Type "DM" in the price field on the highest-quantity row to show that

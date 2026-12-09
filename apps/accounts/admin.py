@@ -3,15 +3,20 @@ from decimal import Decimal
 import phonenumbers
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django import forms
 from django.contrib.auth.forms import UserChangeForm as BaseUserChangeForm
+from django.db import transaction
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Max, Q, Sum
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.text import Truncator
-
+from apps.cart.models import Cart
+from apps.orders.admin import STATUS_LABELS_EN, PhoneSearchMixin, fmt_dt, money
 from apps.orders.admin import STATUS_LABELS_EN, money
+
 from apps.orders.models import Order, OrderItem
 
+from .forms import _clean_phone_number, stored_phone_candidates
 from .models import User
 
 # Cancelled orders are listed everywhere, but never counted in the totals.
@@ -22,9 +27,46 @@ LINE_TOTAL = ExpressionWrapper(
 )
 
 
-class AdminUserChangeForm(BaseUserChangeForm):
+
+class PhoneCleanMixin:
     """
-    Only overrides the on-screen labels for phone/address inside admin.
+    Makes the admin treat phone numbers exactly like the site does
+    (apps/accounts/forms.py): the number is validated with
+    _clean_phone_number and stored as E.164 digits ("905551234567"), which
+    is the only shape the SMS/WhatsApp login lookup matches. The duplicate
+    check looks at every way the same number may already be stored (E.164,
+    "0555...", "555..."), so one number can never end up on two accounts.
+
+    A phone that was not edited is left untouched, so accounts with a
+    placeholder phone (e.g. "x12") can still be saved for other changes.
+    """
+
+    def clean_phone(self):
+        phone = self.cleaned_data.get("phone")
+        if self.instance.pk and "phone" not in self.changed_data:
+            return phone
+        try:
+            normalized = _clean_phone_number(phone or "")
+        except forms.ValidationError:
+            raise forms.ValidationError(
+                "Enter a valid Turkish phone number (05XX XXX XX XX or +90 5XX XXX XX XX)."
+            )
+        taken = (
+            User.objects.filter(phone__in=stored_phone_candidates(normalized))
+            .exclude(pk=self.instance.pk)
+            .first()
+        )
+        if taken:
+            raise forms.ValidationError(
+                f"This phone number is already used by the account '{taken.username}'."
+            )
+        return normalized
+
+
+class AdminUserChangeForm(PhoneCleanMixin, BaseUserChangeForm):
+    """
+    Overrides the on-screen labels for phone/address inside admin and
+    normalises/validates the phone number (see PhoneCleanMixin).
     The model's verbose_name ("Telefon"/"Adres") is left as-is because the
     site's own profile page (apps/accounts/forms.py ProfileForm) reads its
     field labels straight from the model, and that page must stay Turkish.
@@ -34,9 +76,14 @@ class AdminUserChangeForm(BaseUserChangeForm):
         labels = {"phone": "Phone", "address": "Address"}
 
 
+class AdminUserAddForm(PhoneCleanMixin, BaseUserAdmin.add_form):
+    """The "Add user" form: same phone rules as the change form."""
+
+
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(PhoneSearchMixin, BaseUserAdmin):
     form = AdminUserChangeForm
+    add_form = AdminUserAddForm
     fieldsets = BaseUserAdmin.fieldsets + (
         ("Store info", {"fields": ("phone", "address")}),
         ("Orders & purchases", {"fields": ("purchases",)}),
@@ -133,7 +180,9 @@ class UserAdmin(BaseUserAdmin):
                 (
                     reverse("admin:orders_order_change", args=[o.pk]),
                     o.pk,
-                    o.created_at.strftime("%Y-%m-%d %H:%M"),
+
+                    fmt_dt(o.created_at),
+
                     STATUS_LABELS_EN.get(o.status, o.status),
                     ", ".join(f"{i.product.name} × {i.quantity}" for i in o.items.all()) or "-",
                     money(o.total),
@@ -153,6 +202,22 @@ class UserAdmin(BaseUserAdmin):
             "<tbody>{}</tbody></table>",
             product_rows, total_qty, money(total_spent), all_orders_url, order_rows,
         )
+
+
+    # MySQL: Cart.user is nullable, so Django first runs "UPDATE cart SET
+    # user_id = NULL" before deleting the cart rows. That violates the DB check
+    # constraint cart_must_have_user_or_session and the delete page answers
+    # 500. Deleting the user's carts first avoids that UPDATE entirely.
+    @transaction.atomic
+    def delete_model(self, request, obj):
+        Cart.objects.filter(user=obj).delete()
+        super().delete_model(request, obj)
+
+    @transaction.atomic
+    def delete_queryset(self, request, queryset):
+        Cart.objects.filter(user__in=queryset.values("pk")).delete()
+        super().delete_queryset(request, queryset)
+
 
     @admin.display(boolean=True, description="Geçerli TR telefon")
     def phone_ok(self, obj):

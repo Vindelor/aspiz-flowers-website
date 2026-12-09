@@ -17,6 +17,7 @@ from django.views.decorators.http import require_POST
 
 
 from apps.cart.cart import merge_guest_cart
+from apps.cart.models import Cart
 from apps.orders.models import Order
 
 from . import sms
@@ -153,12 +154,16 @@ def login_request_view(request):
 
         user = User.objects.filter(phone__in=phone_candidates, is_active=True).first()
         if not user:
+            # Kayıt olmuş ama WhatsApp kodunu hiç girmemiş kişi (hesap pasif,
+            # hiç giriş yapmamış, siparişi yok): eskiden "tekrar kayıt olun"
+            # denip çıkmaz sokağa düşüyordu ve müşteri kaybediliyordu. Artık
+            # normal girişle aynı koda yönlendiriliyor; kodu doğrulayınca
+            # login_verify_view hesabı aktifleştirir. Numaranın sahibi olduğu
+            # kodla kanıtlandığı için güvenlik açısından kayıt akışıyla aynı.
+            user = stale_unverified_users(lookup_key).order_by("pk").first()
+        if not user:
             register_login_failure(request, lookup_key)
 
-            # Kayıt olmuş ama kodu hiç girmemiş kişi: "hesap yok" demek yerine
-            # nasıl devam edeceğini söyle.
-            if stale_unverified_users(lookup_key).exists():
-                return _auth_error(request, {"__all__": [_PENDING_REGISTRATION_MESSAGE]}, 400)
             # Hesap var ama pasif (eski hesap / yönetici kapatmış): "bulunamadı"
             # demek yerine kullanıcıya iletişime geçmesini söyle.
             if User.objects.filter(phone__in=phone_candidates, is_active=False, is_staff=False, is_superuser=False).exists():
@@ -351,7 +356,10 @@ def register_view(request):
             # Yalnızca doğrulanmamış eski kayıtlar silinir; yönetici tarafından
             # kapatılmış / siparişi olan hesaplar silinmez (clean_phone zaten
             # bunlar için kayıt açılmasını engelliyor).
-            stale_unverified_users(phone).delete()
+            stale = stale_unverified_users(phone)
+            # Same MySQL cart-constraint problem as in the admin: remove carts first.
+            Cart.objects.filter(user__in=stale.values("pk")).delete()
+            stale.delete()
 
             user = form.save(commit=False)
             # Held inactive — and NOT logged in — until the SMS code is

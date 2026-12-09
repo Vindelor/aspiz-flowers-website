@@ -206,15 +206,38 @@ class LoginTests(AuthFlowBase):
         self.assertEqual(r.status_code, 400)
         send.assert_not_called()
 
-    def test_pending_registration_gets_helpful_message(self):
+    def test_pending_registration_can_finish_via_login(self):
+        """Registered but never typed the code: logging in with the same
+        number sends a fresh code, and verifying it activates the account
+        (no dead end / no need to register again)."""
         with _fake_sms():
             self.register()
+        user = User.objects.get(phone=PHONE_E164)
+        self.assertFalse(user.is_active)
         cache.clear()
         with _fake_sms() as send:
             r = self.request_login_code()
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["step"], "verify")
+        send.assert_called_once()
+        self.assertEqual(self.verify(send.call_args.args[1]).status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+        self.assertIsNotNone(user.last_login)
+
+    def test_admin_disabled_account_cannot_use_login_to_reactivate(self):
+        """Only never-verified, never-ordered signups may self-activate via
+        login; an account an admin closed (it has logged in before) may not."""
+        u = self.make_active_user()
+        u.is_active = False
+        u.last_login = timezone.now()
+        u.save()
+        with _fake_sms() as send:
+            r = self.request_login_code()
         self.assertEqual(r.status_code, 400)
-        self.assertIn("Kayıt Ol", r.json()["errors"]["__all__"][0])
         send.assert_not_called()
+        u.refresh_from_db()
+        self.assertFalse(u.is_active)
 
     def test_staff_and_superuser_cannot_use_otp_login(self):
         for flag in ("is_staff", "is_superuser"):
