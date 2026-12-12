@@ -1,12 +1,31 @@
+from types import SimpleNamespace
+from urllib.parse import urlsplit
+
+from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from apps.products.models import Category, Product
 
 
-class StaticViewSitemap(Sitemap):
+class CanonicalSitemap(Sitemap):
+    """
+    django.contrib.sites kurulu olmadığı için Django sitemap'teki domain'i
+    isteğin Host başlığından alıyordu: aspizflowers.com'dan açılınca URL'ler
+    www'suz çıkıyordu. Domain ve protokolü her zaman SITE_BASE_URL'den alıyoruz.
+    """
+
+    def get_urls(self, page=1, site=None, protocol=None):
+        base = urlsplit(settings.SITE_BASE_URL)
+        return super().get_urls(
+            page=page,
+            site=SimpleNamespace(domain=base.netloc),
+            protocol=base.scheme or "https",
+        )
+
+
+class StaticViewSitemap(CanonicalSitemap):
     """Ana sayfa, tüm ürünler, blog."""
-    protocol = "https"
     changefreq = "weekly"
 
     _PRIORITY = {"core:home": 1.0, "products:list": 0.9}  # "blog:index": 0.6 (kapatıldı)
@@ -21,8 +40,7 @@ class StaticViewSitemap(Sitemap):
         return self._PRIORITY[name]
 
 
-class CategorySitemap(Sitemap):
-    protocol = "https"
+class CategorySitemap(CanonicalSitemap):
     changefreq = "weekly"
     priority = 0.8
 
@@ -33,9 +51,8 @@ class CategorySitemap(Sitemap):
         return reverse("products:by_category", args=[category.slug])
 
 
-class ProductSitemap(Sitemap):
+class ProductSitemap(CanonicalSitemap):
     """Sadece aktif ürünler (pasif/gizli ürünler sitemap'e girmez)."""
-    protocol = "https"
     changefreq = "weekly"
     priority = 0.7
     limit = 5000
