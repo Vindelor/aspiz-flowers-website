@@ -61,6 +61,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Must run before SecurityMiddleware so http://apex -> https://www is a
+    # single 301 hop (see config/middleware.py).
+    "config.middleware.CanonicalHostMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # Serves collected static files directly from the app process — no
     # Nginx "static location" config needed. Must sit right after
@@ -90,6 +93,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.cart.context_processors.cart",
                 "apps.core.context_processors.nav_categories",
+                "apps.core.context_processors.canonical_url",
             ],
         },
     },
@@ -264,7 +268,26 @@ WHATSAPP_OTP_TEMPLATE_NAME = os.getenv("WHATSAPP_OTP_TEMPLATE_NAME", "aspiz_shy"
 # Base URL used to build the order link sent inside the WhatsApp message
 # (points staff to the admin page for that order). Set this to your real
 # domain in production, e.g. https://cicekdeposu.com
-SITE_BASE_URL = os.getenv("SITE_BASE_URL", "http://127.0.0.1:8000")
+#
+# SEO: this is also THE canonical origin. Canonical tags, sitemap.xml URLs
+# and the Sitemap line in robots.txt are all built from it. Production:
+#   SITE_BASE_URL=https://www.aspizflowers.com
+SITE_BASE_URL = os.getenv("SITE_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+
+from urllib.parse import urlsplit  # noqa: E402
+
+CANONICAL_HOST = urlsplit(SITE_BASE_URL).netloc.lower()
+
+# Hosts that get a single 301 to https://CANONICAL_HOST (see
+# config.middleware.CanonicalHostMiddleware). Defaults to the bare domain
+# when SITE_BASE_URL uses "www."; override with a comma-separated list.
+_redirect_hosts = os.getenv("CANONICAL_REDIRECT_HOSTS")
+if _redirect_hosts is None:
+    _redirect_hosts = CANONICAL_HOST[4:] if CANONICAL_HOST.startswith("www.") else ""
+CANONICAL_REDIRECT_HOSTS = [
+    h.strip().lower() for h in _redirect_hosts.split(",")
+    if h.strip() and h.strip().lower() != CANONICAL_HOST
+]
 
 # --- Email ---
 # No longer used by login/registration (that's phone + SMS code now, see
