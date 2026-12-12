@@ -10,6 +10,7 @@
   {% block meta_description %}
   <meta name="description" content="ASPIZ FLOWERS, işletmeler için toptan yapay çiçek ve toptan yapay bitki tedariki sunar. Geniş ürün çeşitlerini inceleyin, toplu alım ihtiyaçlarınız için teklif alın.">
   {% endblock %}
+  {% block canonical %}{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}{% endblock %}
   <link rel="icon" type="image/svg+xml" href="{% static 'src/img/logo.svg' %}">
   <link rel="apple-touch-icon" href="{% static 'src/img/logo.svg' %}">
   <script>
