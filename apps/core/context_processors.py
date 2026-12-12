@@ -104,3 +104,30 @@ def nav_categories(request):
         "shop_whatsapp_display": raw_phone or "+90 5xx xxx xx xx",
         "turkey_map_notifications": _turkey_map_notifications(categories),
     }
+
+
+# Bu yollar robots.txt'de Disallow; canonical vermiyoruz (indexlenmeyen sayfalar).
+_NON_INDEXABLE_PREFIXES = ("/cart/", "/orders/", "/accounts/", "/products/search/")
+
+
+def canonical_url(request):
+    """
+    {{ canonical_url }}: her indexlenebilir sayfanın kendi canonical adresi,
+    her zaman SITE_BASE_URL (https://www...) üzerinden — isteğin hangi
+    host/protokolle geldiğinden bağımsız.
+
+    Sorgu parametreleri (?filter=, ?q=, ?badge=, utm_* ...) atılır; böylece
+    filtreli kopyalar ana sayfaya işaret eder. Tek istisna sayfalama:
+    ?page=2 ve sonrası kendi canonical'ını alır (Google'ın önerisi).
+
+    Bir view context'te kendi "canonical_url"ünü verirse o kullanılır
+    (view context'i context processor'ları ezer).
+    """
+    path = request.path
+    if path.startswith(_NON_INDEXABLE_PREFIXES) or path.startswith("/" + settings.ADMIN_URL.strip("/") + "/"):
+        return {"canonical_url": ""}
+    url = settings.SITE_BASE_URL.rstrip("/") + path
+    page = request.GET.get("page", "")
+    if page.isdigit() and int(page) > 1:
+        url += f"?page={int(page)}"
+    return {"canonical_url": url}
