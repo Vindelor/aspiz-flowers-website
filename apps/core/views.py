@@ -1,8 +1,10 @@
 from django.db.models import F, Q
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
 from apps.products.models import Category, Product
+
+from .models import StoryCard
 
 # "Yeni Ürünler" (by created_at) and "Popüler Ürünler" (badge=POPULAR) each
 # already get their own hand-built section below. Every other badge in the
@@ -92,6 +94,7 @@ def home(request):
         sections.append({**extra, "promo": False, "bg": ""})
 
     context = {
+        "story_cards": StoryCard.objects.filter(is_active=True)[:20],
         "sections": sections,
         "product_groups": build_product_groups(active_products, categories),
         "categories": categories,
@@ -106,3 +109,9 @@ def home(request):
         "popular_url": f"{reverse('products:list')}?filter=popular",
     }
     return render(request, "core/home.html", context)
+
+
+def story_detail(request, pk):
+    """Page of a single story card; its link is what goes into the WhatsApp message."""
+    card = get_object_or_404(StoryCard, pk=pk, is_active=True)
+    return render(request, "core/story_detail.html", {"card": card})

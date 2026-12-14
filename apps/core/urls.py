@@ -6,4 +6,5 @@ app_name = "core"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("story/<int:pk>/", views.story_detail, name="story_detail"),
 ]

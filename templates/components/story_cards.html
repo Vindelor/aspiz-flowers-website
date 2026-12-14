@@ -1,0 +1,16 @@
+{% if story_cards %}
+<section class="story-row" aria-label="Öne çıkanlar">
+  <div class="story-track">
+    {% for card in story_cards %}
+    <a class="story-card" href="{{ card.whatsapp_link }}" target="_blank" rel="noopener noreferrer"
+       aria-label="WhatsApp'tan sor">
+      <img class="story-img" src="{{ card.image.url }}" alt="{{ card.admin_label|default:'Aspiz Flowers' }}"
+           width="180" height="280" loading="lazy" decoding="async">
+      <span class="story-avatar">
+        <img src="{{ card.circle_image.url }}" alt="" width="48" height="48" loading="lazy" decoding="async">
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

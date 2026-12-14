@@ -1,5 +1,4 @@
 from decimal import Decimal
-
 import phonenumbers
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
@@ -10,22 +9,19 @@ from django.db.models import Count, DecimalField, ExpressionWrapper, F, Max, Q, 
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.text import Truncator
-
+from apps.orders.admin import STATUS_LABELS_EN, money
+from apps.orders.models import Order, OrderItem
 from apps.cart.models import Cart
 from apps.orders.admin import STATUS_LABELS_EN, PhoneSearchMixin, fmt_dt, money
 from apps.orders.models import Order, OrderItem
-
 from .forms import _clean_phone_number, stored_phone_candidates
 from .models import User
-
 # Cancelled orders are listed everywhere, but never counted in the totals.
 COUNTED_STATUSES = [s for s in Order.Status.values if s != Order.Status.CANCELLED]
 LINE_TOTAL = ExpressionWrapper(
     F("quantity") * F("unit_price"),
     output_field=DecimalField(max_digits=14, decimal_places=2),
 )
-
-
 class PhoneCleanMixin:
     """
     Makes the admin treat phone numbers exactly like the site does
@@ -178,7 +174,9 @@ class UserAdmin(PhoneSearchMixin, BaseUserAdmin):
                 (
                     reverse("admin:orders_order_change", args=[o.pk]),
                     o.pk,
+
                     fmt_dt(o.created_at),
+
                     STATUS_LABELS_EN.get(o.status, o.status),
                     ", ".join(f"{i.product.name} × {i.quantity}" for i in o.items.all()) or "-",
                     money(o.total),
@@ -199,6 +197,7 @@ class UserAdmin(PhoneSearchMixin, BaseUserAdmin):
             product_rows, total_qty, money(total_spent), all_orders_url, order_rows,
         )
 
+
     # MySQL: Cart.user is nullable, so Django first runs "UPDATE cart SET
     # user_id = NULL" before deleting the cart rows. That violates the DB check
     # constraint cart_must_have_user_or_session and the delete page answers
@@ -212,6 +211,7 @@ class UserAdmin(PhoneSearchMixin, BaseUserAdmin):
     def delete_queryset(self, request, queryset):
         Cart.objects.filter(user__in=queryset.values("pk")).delete()
         super().delete_queryset(request, queryset)
+
 
     @admin.display(boolean=True, description="Geçerli TR telefon")
     def phone_ok(self, obj):

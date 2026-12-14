@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ card.admin_label|default:"Yeni ürün" }} | ASPIZ FLOWERS{% endblock %}
+{% block meta_description %}
+  <meta name="description" content="ASPIZ FLOWERS toptan yapay çiçek. Bu ürün hakkında WhatsApp üzerinden hızlıca bilgi alın.">
+  <meta name="robots" content="noindex, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ASPIZ FLOWERS">
+  <meta property="og:title" content="{{ card.admin_label|default:'ASPIZ FLOWERS' }}">
+  <meta property="og:image" content="{{ card.public_image_url }}">
+{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'vendor/css/story-cards.css' %}">
+{% endblock %}
+{% block content %}
+  <div class="story-detail">
+    <img class="story-detail-img" src="{{ card.image.url }}" alt="{{ card.admin_label|default:'Aspiz Flowers' }}">
+    <a class="hero-btn hero-btn-filled story-detail-btn" href="{{ card.whatsapp_link }}" target="_blank" rel="noopener noreferrer">
+      <i class="fa-brands fa-whatsapp"></i> WhatsApp'tan bilgi al
+    </a>
+    <a class="story-detail-back" href="{% url 'core:home' %}">&larr; Ana sayfaya dön</a>
+  </div>
+{% endblock %}
