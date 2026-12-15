@@ -13,7 +13,9 @@ class StoryCardAdmin(admin.ModelAdmin):
     list_select_related = ("category",)
     search_fields = ("admin_label",)
     readonly_fields = ("created_at",)
+
     fields = ("image", "category", "admin_label", "whatsapp_message", "order", "is_active", "created_at")
+
 
     @admin.display(description="Preview")
     def preview(self, obj):

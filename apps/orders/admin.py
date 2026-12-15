@@ -356,6 +356,7 @@ class OrderItemAdmin(PhoneSearchMixin, admin.ModelAdmin):
         "order__user__first_name", "order__user__last_name", "order__user__address",
         "product__name", "product__sku",
     )
+
     date_hierarchy = "order__created_at"
 
     list_select_related = ("order__user", "product")

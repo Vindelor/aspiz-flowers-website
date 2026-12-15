@@ -3,6 +3,7 @@
   <div class="story-track">
     {% for card in story_cards %}
     <a class="story-card" href="{{ card.whatsapp_link }}" target="_blank" rel="noopener noreferrer"
+
        aria-label="{% if card.category %}{{ card.category.name }} - {% endif %}WhatsApp'tan sor">
       <span class="story-media">
         <img class="story-img" src="{{ card.image.url }}" alt="{{ card.admin_label|default:'Aspiz Flowers' }}"
@@ -17,6 +18,7 @@
         </span>
       </span>
       <span class="story-cat">{{ card.category.name }}</span>
+
     </a>
     {% endfor %}
   </div>
