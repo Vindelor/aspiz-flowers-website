@@ -74,28 +74,8 @@
       {# H1 artık sadece SEO slider'ında (seo_slider.html); video başlığı görsel olarak aynı kaldı, etiketi <p> #}
       <p class="hero3-title" data-hero3-split>{% trans "Yapay çiçekte" %} <em>{% trans "avantajlı" %}</em> {% trans "toptan fiyatlar" %}</p>
       <p class="hero3-sub">{% trans "Doğrudan ithalatçıdan, geniş ürün seçeneği ve hızlı teslimatla Türkiye'nin her yerine." %}</p>
-
-      <div class="hero3-actions">
-        <a href="https://wa.me/{{ shop_whatsapp_display|cut:' '|cut:'+' }}" target="_blank" rel="noopener noreferrer"
-          class="hero-btn hero-btn-filled">
-          <i class="fa-brands fa-whatsapp"></i> {% trans "SİPARİŞ VER" %}
-        </a>
-        <a href="{% url 'products:list' %}" class="hero-btn hero-btn-filled">
-          <i class="fa-solid fa-leaf"></i> {% trans "Ürünleri Keşfet" %}
-        </a>
-      </div>
     </div>
 
-    <div class="hero3-marquee" aria-hidden="true">
-      <div class="hero3-marquee-track">
-        {% for i in "12" %}
-        <span>{% trans "DOĞRUDAN İTHALAT" %}</span>
-        <span>{% trans "HIZLI TESLİMAT" %}</span>
-        <span>{% trans "ÜRÜN GARANTİSİ" %}</span>
-        <span>{% trans "TÜRKİYE GENELİNE GÖNDERİM" %}</span>
-        {% endfor %}
-      </div>
-    </div>
   </div>
   <script src="{% static 'vendor/js/hero3.js' %}" defer></script>
   {% endif %}

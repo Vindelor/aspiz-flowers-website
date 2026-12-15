@@ -3,12 +3,22 @@
   <div class="story-track">
     {% for card in story_cards %}
     <a class="story-card" href="{{ card.whatsapp_link }}" target="_blank" rel="noopener noreferrer"
-       aria-label="WhatsApp'tan sor">
-      <img class="story-img" src="{{ card.image.url }}" alt="{{ card.admin_label|default:'Aspiz Flowers' }}"
-           width="180" height="280" loading="lazy" decoding="async">
-      <span class="story-avatar">
-        <img src="{{ card.circle_image.url }}" alt="" width="48" height="48" loading="lazy" decoding="async">
+
+       aria-label="{% if card.category %}{{ card.category.name }} - {% endif %}WhatsApp'tan sor">
+      <span class="story-media">
+        <img class="story-img" src="{{ card.image.url }}" alt="{{ card.admin_label|default:'Aspiz Flowers' }}"
+             width="180" height="280" loading="lazy" decoding="async">
+        <span class="story-avatar">
+          {# circle = the category's icon (picked in the admin); falls back to the card's own circle image #}
+          {% if card.category and card.category.icon %}
+          <img src="{{ card.category.icon.url }}" alt="" width="48" height="48" loading="lazy" decoding="async">
+          {% else %}
+          <img src="{{ card.circle_image.url }}" alt="" width="48" height="48" loading="lazy" decoding="async">
+          {% endif %}
+        </span>
       </span>
+      <span class="story-cat">{{ card.category.name }}</span>
+
     </a>
     {% endfor %}
   </div>

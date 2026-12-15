@@ -94,8 +94,8 @@
       totalAmount.textContent = "Teklif alın";
       return;
     }
-    totalFormula.textContent = `${fmt(qty)} × ${fmt(unit)}₺`;
-    totalAmount.textContent = `${fmt(qty * unit)}₺`;
+    totalFormula.textContent = `${fmt(qty)} adet × ₺${fmt(unit)}`;
+    totalAmount.textContent = `₺${fmt(qty * unit)}`;
   };
 
   const highlightTierForQty = (qty) => {

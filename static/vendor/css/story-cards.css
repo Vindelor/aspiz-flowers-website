@@ -1,7 +1,9 @@
 /* Home: Instagram-story style card row under the banner (admin: Story cards).
    Image-only vertical cards with a small ringed circle on the bottom edge. */
 .story-row {
-  margin: 0 0 1.25rem;
+
+  margin: 0 0 1.5rem; /* same 24px rhythm as the gap between product sections */
+
 }
 
 .story-track {
@@ -9,26 +11,38 @@
   gap: 0.75rem;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.25rem 0.15rem 1.6rem; /* bottom room for the half-outside circle */
+
+  padding: 0.25rem 0.15rem 0.25rem;
+
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .story-track::-webkit-scrollbar { display: none; }
 
+
+/* column: image on top, category name underneath (the ringed circle overlaps the image edge) */
 .story-card {
-  position: relative;
   flex: 0 0 auto;
   width: 108px;
-  aspect-ratio: 9 / 14;
-  border-radius: 1rem;
-  background: var(--bg-card);
   scroll-snap-align: start;
-  display: block;
+  display: flex;
+  flex-direction: column;
   text-decoration: none;
 }
 
+.story-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  border-radius: 1rem;
+  background: var(--bg-card);
+}
+
 .story-img {
+  position: absolute; /* fills .story-media exactly, so a tall photo can't stretch its card */
+  inset: 0;
+
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -36,7 +50,10 @@
   display: block;
 }
 
-/* Circle: half on the card, half below it, gold ring like a story ring */
+
+/* Circle: half on the card, half below it, gold ring like a story ring.
+   Its picture is the category icon chosen for the card in the admin. */
+
 .story-avatar {
   position: absolute;
   left: 50%;
@@ -58,9 +75,31 @@
   display: block;
 }
 
+
+/* Category name; margin-top clears the lower half of the circle. min-height keeps
+   cards without a category the same height as the others. */
+.story-cat {
+  display: block;
+  margin-top: 1.5rem;
+  min-height: 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: lowercase; /* same casing as the category circles (needs lang="tr") */
+}
+.story-cat::first-letter { text-transform: uppercase; }
+
 @media (min-width: 640px) {
   .story-card { width: 128px; }
   .story-avatar { width: 3rem; height: 3rem; bottom: -1.35rem; }
+  .story-cat { margin-top: 1.7rem; }
+=======
+
 }
 @media (min-width: 1024px) {
   .story-track { gap: 1rem; }

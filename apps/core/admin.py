@@ -6,13 +6,15 @@ from .models import StoryCard
 
 @admin.register(StoryCard)
 class StoryCardAdmin(admin.ModelAdmin):
-    list_display = ("preview", "admin_label", "order", "is_active", "created_at")
+    list_display = ("preview", "admin_label", "category", "order", "is_active", "created_at")
     list_display_links = ("preview", "admin_label")
     list_editable = ("order", "is_active")
-    list_filter = ("is_active",)
+    list_filter = ("is_active", "category")
+    list_select_related = ("category",)
     search_fields = ("admin_label",)
     readonly_fields = ("created_at",)
-    fields = ("image", "avatar", "admin_label", "whatsapp_message", "order", "is_active", "created_at")
+    fields = ("image", "avatar", "category", "admin_label", "whatsapp_message", "order", "is_active", "created_at")
+  
 
     @admin.display(description="Preview")
     def preview(self, obj):

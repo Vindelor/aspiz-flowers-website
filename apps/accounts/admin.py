@@ -9,10 +9,8 @@ from django.db.models import Count, DecimalField, ExpressionWrapper, F, Max, Q, 
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.text import Truncator
-
 from apps.cart.models import Cart
 from apps.orders.admin import STATUS_LABELS_EN, PhoneSearchMixin, fmt_dt, money
-
 from apps.orders.admin import STATUS_LABELS_EN, money
 
 from apps.orders.models import Order, OrderItem
@@ -65,45 +63,9 @@ class PhoneCleanMixin:
 
 
 
-
-class PhoneCleanMixin:
-    """
-    Makes the admin treat phone numbers exactly like the site does
-    (apps/accounts/forms.py): the number is validated with
-    _clean_phone_number and stored as E.164 digits ("905551234567"), which
-    is the only shape the SMS/WhatsApp login lookup matches. The duplicate
-    check looks at every way the same number may already be stored (E.164,
-    "0555...", "555..."), so one number can never end up on two accounts.
-
-    A phone that was not edited is left untouched, so accounts with a
-    placeholder phone (e.g. "x12") can still be saved for other changes.
-    """
-
-    def clean_phone(self):
-        phone = self.cleaned_data.get("phone")
-        if self.instance.pk and "phone" not in self.changed_data:
-            return phone
-        try:
-            normalized = _clean_phone_number(phone or "")
-        except forms.ValidationError:
-            raise forms.ValidationError(
-                "Enter a valid Turkish phone number (05XX XXX XX XX or +90 5XX XXX XX XX)."
-            )
-        taken = (
-            User.objects.filter(phone__in=stored_phone_candidates(normalized))
-            .exclude(pk=self.instance.pk)
-            .first()
-        )
-        if taken:
-            raise forms.ValidationError(
-                f"This phone number is already used by the account '{taken.username}'."
-            )
-        return normalized
-
-
-
 class AdminUserChangeForm(PhoneCleanMixin, BaseUserChangeForm):
     """
+
     Overrides the on-screen labels for phone/address inside admin and
     normalises/validates the phone number (see PhoneCleanMixin).
     The model's verbose_name ("Telefon"/"Adres") is left as-is because the
