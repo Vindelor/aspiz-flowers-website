@@ -76,11 +76,11 @@
   .pa-rule { height: 1px; background: var(--pa-line); margin: 22px 0; border: 0; }
   .pa-label { margin-bottom: 12px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--pa-muted); }
 
-  /* Fiyat kademeleri */
-  .pa-tiers { display: flex; flex-direction: column; gap: 8px; }
+  /* Fiyat kademeleri — tek satırda üç kart */
+  .pa-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .tier-box {
-    box-sizing: border-box; width: 100%; min-height: 56px; padding: 0 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    box-sizing: border-box; width: 100%; min-height: 76px; padding: 12px 14px;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 8px;
     border-radius: 12px; border: 1px solid var(--pa-line); background: var(--pa-surface);
     color: var(--pa-ink); text-align: left; text-decoration: none; cursor: pointer;
     font: inherit; transform: none; box-shadow: none;
@@ -88,49 +88,52 @@
   }
   .tier-box:hover { border-color: var(--pa-wine); transform: none; }
   .tier-box.tier-active { border-color: var(--pa-wine); background: var(--pa-wine-soft); box-shadow: none; }
-  .pa-tier-left { display: flex; align-items: center; gap: 12px; }
-  .pa-radio { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--pa-radio); display: flex; align-items: center; justify-content: center; }
+  .pa-tier-left { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 8px; }
+  .pa-radio { flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--pa-radio); display: flex; align-items: center; justify-content: center; }
   .tier-active .pa-radio { border-color: var(--pa-wine); }
-  .tier-active .pa-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pa-wine); }
-  .tier-box .tier-label { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--pa-ink); }
+  .tier-active .pa-radio::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pa-wine); }
+  .tier-box .tier-label { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--pa-ink); white-space: nowrap; }
   .tier-active .tier-label { font-weight: 600; }
-  .tier-box .tier-price { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1; color: var(--pa-ink); white-space: nowrap; }
+  .tier-plus { display: none; }
+  /* Cormorant Garamond varsayılan olarak eski stil (aşağı inen) rakamlar kullanır; lining-nums ile düzeltilir */
+  .tier-box .tier-price { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1; color: var(--pa-ink); white-space: nowrap; font-variant-numeric: lining-nums; }
   .tier-active .tier-price { color: var(--pa-wine); }
-  .tier-box .tier-price small { font-size: 18px; font-weight: 600; font-family: inherit; }
+  .tier-box .tier-price small { font-size: 16px; font-weight: 600; font-family: inherit; margin-right: 1px; }
   .tier-box .tier-price em { font-style: normal; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; color: var(--pa-muted); }
   .tier-box[data-tier-contact] { border-style: solid; background: var(--pa-surface); }
-  .tier-box[data-tier-contact] .tier-price { display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600; color: var(--pa-green); }
+  .tier-box[data-tier-contact] .tier-price { display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: var(--pa-green); }
 
   /* Avantaj listesi */
   .pa-perks { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 22px 0; padding: 0; }
   .pa-perks li { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--pa-ink); }
   .pa-perks svg { flex: none; stroke: var(--pa-wine); }
 
-  /* Adet + toplam + CTA */
-  .pa-qty-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .pa-qty-row label { font-size: 13px; font-weight: 600; color: var(--pa-ink); }
-  .pa-stepper { display: flex; align-items: center; height: 44px; border: 1px solid var(--pa-line-strong); border-radius: 12px; background: var(--pa-surface); overflow: hidden; }
-  .pa-stepper button { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--pa-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  /* Toplam + adet + CTA (küçük ve sade butonlar) */
+  .pa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pa-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-top: 16px; border-top: 1px solid var(--pa-line); font-size: 13px; color: var(--pa-muted); }
+  .pa-total[hidden] { display: none; }
+  .pa-total strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; color: var(--pa-ink); font-variant-numeric: lining-nums; }
+  .pa-buy { display: flex; align-items: center; gap: 12px; }
+  .pa-stepper { flex: none; display: flex; align-items: center; height: 38px; border: 1px solid var(--pa-line-strong); border-radius: 10px; background: var(--pa-surface); overflow: hidden; }
+  .pa-stepper button { width: 30px; height: 38px; padding: 0; border: 0; background: transparent; color: var(--pa-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .pa-stepper button:disabled { opacity: .4; cursor: not-allowed; }
   .pa-stepper svg { stroke: currentColor; }
-  .pa-stepper input { width: 64px; height: 44px; padding: 0; border: 0; outline: 0; background: transparent; text-align: center; font-size: 16px; font-weight: 600; color: var(--pa-ink); -moz-appearance: textfield; appearance: textfield; }
+  .pa-stepper input { width: 44px; height: 38px; padding: 0; border: 0; outline: 0; background: transparent; text-align: center; font-size: 14px; font-weight: 600; color: var(--pa-ink); -moz-appearance: textfield; appearance: textfield; }
   .pa-stepper input::-webkit-outer-spin-button, .pa-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   /* site.css [data-qty-input] / html.dark-mode [data-qty-input] (sepet sayfası vb.) rengi ve zemini eziyor; burada kapsamlı olarak geri alınıyor */
   .pa .pa-stepper input[data-qty-input],
   html.dark-mode .pa .pa-stepper input[data-qty-input] { background: transparent; color: var(--pa-ink); border: 0; }
   .pa-stepper:focus-within { border-color: var(--pa-wine); }
-  .pa-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-size: 13px; color: var(--pa-muted); }
-  .pa-total strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-weight: 600; color: var(--pa-ink); }
 
   .luxe-cta {
-    box-sizing: border-box; width: 100%; min-height: 56px; border: 0; cursor: pointer;
-    border-radius: 14px; background: var(--pa-wine); color: #fff;
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    font: 700 14px/1 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase;
-    transition: filter .2s ease, transform .2s ease;
+    box-sizing: border-box; min-height: 38px; padding: 0 22px; border: 0; cursor: pointer;
+    border-radius: 10px; background: var(--pa-wine); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: 600 14px/1 'Inter', sans-serif; letter-spacing: .01em;
+    transition: filter .2s ease;
   }
   html.dark-mode .luxe-cta { background: #8c2a4b; }
-  .luxe-cta:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  .luxe-cta:hover:not(:disabled) { filter: brightness(1.08); }
   .luxe-cta:disabled { background: var(--pa-placeholder); color: var(--pa-muted); cursor: not-allowed; }
   .luxe-cta svg { stroke: currentColor; }
 
@@ -144,7 +147,35 @@
   .accordion-panel { max-height: 0; overflow: hidden; transition: max-height .25s ease; }
   .accordion-icon { transition: transform .2s ease; }
 
-  @media (max-width: 767px) { .pa-title { font-size: 32px; } }
+  /* Bu sayfada WhatsApp yüzen butonu daha küçük */
+  body .whatsapp-float-btn { width: 44px; height: 44px; font-size: 1.3rem; bottom: 24px; inset-inline-end: 20px; }
+
+  /* Orta ekran: kart başlığı kısalır (48+ adet) */
+  @media (max-width: 1099px) { .tier-min { display: none; } .tier-plus { display: inline; } }
+
+  /* Mobil */
+  @media (max-width: 767px) {
+    .pa-title { font-size: 26px; line-height: 1.2; }
+    .pa-tiers { gap: 8px; }
+    .tier-box { padding: 10px; }
+    .tier-box .tier-label { font-size: 12px; }
+    .tier-box .tier-price { font-size: 22px; }
+    .tier-box .tier-price small { font-size: 15px; }
+    .tier-box .tier-price em { font-size: 11px; }
+    .tier-box[data-tier-contact] .tier-price { font-size: 13px; }
+    .pa-radio { width: 14px; height: 14px; }
+    .tier-active .pa-radio::after { width: 6px; height: 6px; }
+    .pa-stepper button { width: 28px; }
+    .pa-stepper input { width: 40px; }
+    /* Sabit alt satın alma çubuğu (container kenar boşluğu 1.5rem = 24px) */
+    .pa-buy {
+      position: sticky; bottom: 0; z-index: 40;
+      margin: 14px -24px 0; padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-main, #fffdfc); border-top: 1px solid var(--pa-line);
+    }
+    .pa-buy .luxe-cta { flex: 1; }
+    body .whatsapp-float-btn { width: 40px; height: 40px; font-size: 1.2rem; bottom: 84px; inset-inline-end: 14px; }
+  }
 </style>
 {% endblock %}
 
@@ -204,10 +235,10 @@
                  class="tier-box">
                 <span class="pa-tier-left">
                   <span class="pa-radio"></span>
-                  <span class="tier-label">Min. {{ tier.min_quantity }} adet</span>
+                  <span class="tier-label"><span class="tier-min">Min. </span>{{ tier.min_quantity }}<span class="tier-plus">+</span> adet</span>
                 </span>
                 <span class="tier-price">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9 9.5c.3 2.3 2.3 4.4 5 5l1.2-1.2-1.8-1-.9.7c-.8-.4-1.5-1.1-1.9-1.9l.7-.9-1-1.8z"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9 9.5c.3 2.3 2.3 4.4 5 5l1.2-1.2-1.8-1-.9.7c-.8-.4-1.5-1.1-1.9-1.9l.7-.9-1-1.8z"/></svg>
                   Teklif al
                 </span>
               </a>
@@ -216,9 +247,9 @@
                       class="tier-box {% if tier.pk == hp.pk %}tier-active{% endif %}">
                 <span class="pa-tier-left">
                   <span class="pa-radio"></span>
-                  <span class="tier-label">Min. {{ tier.min_quantity }} adet</span>
+                  <span class="tier-label"><span class="tier-min">Min. </span>{{ tier.min_quantity }}<span class="tier-plus">+</span> adet</span>
                 </span>
-                <span class="tier-price">{{ tier.price|floatformat:"-2" }}<small>₺</small> <em>/ adet</em></span>
+                <span class="tier-price"><small>₺</small>{{ tier.price|floatformat:"-2" }} <em>/ adet</em></span>
               </button>
             {% endif %}
           {% endfor %}
@@ -240,30 +271,28 @@
         </li>
       </ul>
 
-      <form action="{% url 'cart:add' product.id %}" method="post">
-        {% csrf_token %}
-        <div class="pa-qty-row">
-          <label for="qa">Adet</label>
-          <div class="pa-stepper">
-            <button type="button" data-qty-dec aria-label="Azalt" {% if product.is_sold_out %}disabled{% endif %}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg>
-            </button>
-            <input id="qa" type="number" name="quantity" data-qty-input inputmode="numeric"
-                   value="{{ hp.min_quantity|default:1 }}" min="1"
-                   max="{{ product.stock_quantity }}" {% if product.is_sold_out %}disabled{% endif %}>
-            <button type="button" data-qty-inc aria-label="Artır" {% if product.is_sold_out %}disabled{% endif %}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
-            </button>
-          </div>
-        </div>
+      <div class="pa-total" data-qty-total hidden>
+        <span data-total-formula></span>
+        <strong data-total-amount></strong>
+      </div>
 
-        <div class="pa-total" data-qty-total hidden>
-          <span data-total-formula></span>
-          <strong data-total-amount></strong>
+      <form action="{% url 'cart:add' product.id %}" method="post" class="pa-buy">
+        {% csrf_token %}
+        <label for="qa" class="pa-sr">Adet</label>
+        <div class="pa-stepper">
+          <button type="button" data-qty-dec aria-label="Azalt" {% if product.is_sold_out %}disabled{% endif %}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg>
+          </button>
+          <input id="qa" type="number" name="quantity" data-qty-input inputmode="numeric"
+                 value="{{ hp.min_quantity|default:1 }}" min="1"
+                 max="{{ product.stock_quantity }}" {% if product.is_sold_out %}disabled{% endif %}>
+          <button type="button" data-qty-inc aria-label="Artır" {% if product.is_sold_out %}disabled{% endif %}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+          </button>
         </div>
 
         <button type="submit" {% if product.is_sold_out %}disabled{% endif %} class="luxe-cta">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2 11h10l2-8H7"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2 11h10l2-8H7"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
           {% if product.is_sold_out %}Tükendi{% else %}Sipariş listesine ekle{% endif %}
         </button>
       </form>
