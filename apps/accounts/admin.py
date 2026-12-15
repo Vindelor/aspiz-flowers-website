@@ -9,11 +9,16 @@ from django.db.models import Count, DecimalField, ExpressionWrapper, F, Max, Q, 
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.text import Truncator
+from apps.cart.models import Cart
+from apps.orders.admin import STATUS_LABELS_EN, PhoneSearchMixin, fmt_dt, money
 from apps.orders.admin import STATUS_LABELS_EN, money
+
 from apps.orders.models import Order, OrderItem
+
 from apps.cart.models import Cart
 from apps.orders.admin import STATUS_LABELS_EN, PhoneSearchMixin, fmt_dt, money
 from apps.orders.models import Order, OrderItem
+
 from .forms import _clean_phone_number, stored_phone_candidates
 from .models import User
 # Cancelled orders are listed everywhere, but never counted in the totals.
@@ -57,8 +62,10 @@ class PhoneCleanMixin:
         return normalized
 
 
+
 class AdminUserChangeForm(PhoneCleanMixin, BaseUserChangeForm):
     """
+
     Overrides the on-screen labels for phone/address inside admin and
     normalises/validates the phone number (see PhoneCleanMixin).
     The model's verbose_name ("Telefon"/"Adres") is left as-is because the

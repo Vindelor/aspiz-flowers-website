@@ -94,7 +94,9 @@ def home(request):
         sections.append({**extra, "promo": False, "bg": ""})
 
     context = {
+
         "story_cards": StoryCard.objects.filter(is_active=True).select_related("category")[:20],
+
         "sections": sections,
         "product_groups": build_product_groups(active_products, categories),
         "categories": categories,
