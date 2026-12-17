@@ -37,6 +37,14 @@ class StoryCard(models.Model):
         help_text="Optional. Small circle image at the bottom of the card. "
                   "If empty, the card image itself is used.",
     )
+    category = models.ForeignKey(
+        "products.Category",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="story_cards",
+        help_text="Pick the category this card is about. Its icon becomes the small circle on the card and its name is shown under the card.",
+    )
     admin_label = models.CharField(
         max_length=100,
         blank=True,
