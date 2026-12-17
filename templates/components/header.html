@@ -24,6 +24,17 @@
         </nav>
 
 
+        <form class="header-search" action="{% url 'products:list' %}" method="get" role="search" data-search-container
+          autocomplete="off">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" name="q" value="{{ request.GET.q }}" data-search-input
+            placeholder="{% trans 'Ürün ara...' %}" aria-label="{% trans 'Ürün ara' %}" autocomplete="off">
+          <button type="submit" data-search-submit aria-label="{% trans 'Ara' %}">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <div class="search-results" data-search-results></div>
+        </form>
+
         <div class="header-actions">
           <button class="icon-action-btn theme-toggle-btn" id="themeToggle" type="button"
             aria-label="{% trans 'Temayı değiştir' %}">
