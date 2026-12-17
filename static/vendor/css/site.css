@@ -2665,6 +2665,42 @@ html.dark-mode .product-card__quote-pill {
   }
 }
 
+/* --- card refresh: spacing and readability (keep AFTER all card rules) --- */
+.product-grid { column-gap: 32px; row-gap: 64px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.product-info { gap: 0.5rem; padding: 12px; }
+.product-name { font-size: 0.875rem; font-weight: 500; text-transform: none; }
+.product-card .price-display { font-size: 1.125rem; }
+.product-card__quote-pill { font-size: 0.75rem; padding: 3px 9px; }
+.product-card__add { width: 36px; height: 36px; }
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; row-gap: 40px; }
+}
+
+@media (max-width: 640px) {
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; row-gap: 36px; }
+  .product-info { gap: 6px; padding: 10px; }
+  .product-name { font-size: 0.8125rem; }
+  .product-card .price-display { font-size: 1rem; }
+  .product-card__quote-pill { font-size: 0.6875rem; }
+  .product-card__add { width: 36px; height: 36px; }
+  .product-card__badges { max-width: calc(100% - 52px); }
+}
+
+/* --- header search --- */
+.header-search { position: relative; display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; max-width: 420px; height: 42px; padding: 0 6px 0 16px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-card); }
+.header-search:focus-within { border-color: var(--accent-gold); }
+.header-search > i { color: var(--text-muted); font-size: 0.85rem; }
+.header-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-main); font-size: 0.875rem; }
+.header-search button { flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--accent-plum); color: #fff; cursor: pointer; }
+
+@media screen and (max-width: 991px) {
+  .main-header .container { flex-wrap: wrap; row-gap: 10px; }
+  /* second row, full width; 16px font stops iOS from zooming on focus */
+  .header-search { order: 3; flex-basis: 100%; max-width: none; }
+  .header-search input { font-size: 1rem; }
+}
+
 .discount-tag {
   position: absolute;
   top: 10px;

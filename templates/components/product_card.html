@@ -54,8 +54,7 @@ Colours come from the site's own CSS variables, so light/dark mode just works.
         {% with pr=product.price_range opr=product.original_price_range %}
           {% if pr %}
             <span class="price-display">
-              <span class="price-value">{{ pr.min|floatformat:"-2" }} - {{ pr.max|floatformat:"-2" }}</span>
-              <span class="price-unit">₺</span>
+              <span class="price-value">₺{{ pr.min|floatformat:"-2" }}{% if pr.min != pr.max %} – ₺{{ pr.max|floatformat:"-2" }}{% endif %}</span>
             </span>
           {% elif product.has_contact_tier %}
             <span class="product-card__quote">Teklif Al</span>
@@ -64,8 +63,7 @@ Colours come from the site's own CSS variables, so light/dark mode just works.
           {% endif %}
           {% if opr %}
             <span class="price-display price-display-muted">
-              <span class="price-value">{{ opr.min|floatformat:"-2" }} - {{ opr.max|floatformat:"-2" }}</span>
-              <span class="price-unit">₺</span>
+              <span class="price-value">₺{{ opr.min|floatformat:"-2" }}{% if opr.min != opr.max %} – ₺{{ opr.max|floatformat:"-2" }}{% endif %}</span>
             </span>
           {% endif %}
           {% if product.has_contact_tier and pr %}
