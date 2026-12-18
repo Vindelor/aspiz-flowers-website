@@ -22,9 +22,8 @@
           <a href="{% url 'orders:history' %}">{% trans "Siparişlerim" %}</a>
           {% endif %}
         </nav>
-
-
         <form class="header-search" id="headerSearch" action="{% url 'products:list' %}" method="get" role="search" data-search-container
+
           autocomplete="off">
           <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
           <input type="search" name="q" value="{{ request.GET.q }}" data-search-input

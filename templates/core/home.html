@@ -9,8 +9,7 @@
   <link rel="stylesheet" href="{% static 'vendor/css/blog.css' %}">
 {% endblock %}
 {% block content %}
-  {# Banner'ın altındaki Instagram story tarzı kartlar (admin: Story cards) #}
-  {% include "components/story_cards.html" %}
+  {# Story kartları (daireler) ana sayfadan kaldırıldı: components/story_cards.html #}
 
   <div class="space-y-6">
     {% for section in sections %}
@@ -18,6 +17,7 @@
       {% if forloop.first %}{% include "components/category_tiles.html" %}{% endif %}
     {% empty %}
       {% include "components/category_tiles.html" %}
+
     {% endfor %}
   </div>
 
