@@ -47,7 +47,7 @@ def build_product_groups(active_products, categories):
         q = Q()
         for kw in keywords:
             q |= Q(category__name__icontains=kw) | Q(name__icontains=kw)
-        products = list(active_products.filter(q).order_by("-created_at")[:10])
+        products = []  # ana sayfada ürün kartı yok; yalnızca başlık + metin gösterilir
         url = reverse("products:list")
         for cat in categories:
             if any(kw in cat.name.lower() for kw in keywords):

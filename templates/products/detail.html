@@ -57,13 +57,13 @@
   @media (min-width: 1100px) { .pa-grid { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 56px; } }
 
   /* Galeri */
-  .pa-stage { position: relative; aspect-ratio: 1 / 1; border-radius: 20px; overflow: hidden; background: var(--pa-placeholder); }
-  .pa-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pa-stage { position: relative; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: var(--pa-placeholder); }
+  .pa-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .pa-empty { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--pa-muted); font-size: 14px; letter-spacing: .08em; }
   .pa-counter { position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(74, 15, 36, .82); color: #fff; font-size: 12px; font-weight: 500; }
   .pa-thumbs { display: flex; gap: 10px; margin-top: 14px; overflow-x: auto; padding-bottom: 2px; }
   .pa-thumb { flex: none; width: 64px; height: 64px; padding: 0; border-radius: 12px; overflow: hidden; background: var(--pa-placeholder); border: 1px solid transparent; cursor: pointer; }
-  .pa-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pa-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .pa-thumb.thumb-active { border: 2px solid var(--pa-muted); box-shadow: none; }
   @media (min-width: 768px) { .pa-thumb { width: 84px; height: 84px; } .pa-thumbs { gap: 12px; margin-top: 16px; } }
 

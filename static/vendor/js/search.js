@@ -129,3 +129,35 @@ document.querySelectorAll("[data-search-container]").forEach((form) => {
     }
   });
 });
+
+/**
+ * Header arama kutusu varsayılan olarak kapalı; sadece büyüteç ikonu görünür.
+ * İkona tıklayınca kutu açılır ve input'a odaklanır. Tekrar tıklama, Esc veya
+ * kutunun dışına tıklama kapatır. Canlı arama mantığı yukarıda değişmeden duruyor.
+ */
+document.querySelectorAll("[data-search-toggle]").forEach((toggle) => {
+  const form = document.getElementById(toggle.getAttribute("aria-controls"));
+  if (!form) return;
+  const input = form.querySelector("[data-search-input]");
+
+  const setOpen = (open) => {
+    form.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && input) input.focus();
+  };
+
+  toggle.addEventListener("click", () => setOpen(!form.classList.contains("is-open")));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && form.classList.contains("is-open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (form.classList.contains("is-open") && !form.contains(e.target) && !toggle.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+});

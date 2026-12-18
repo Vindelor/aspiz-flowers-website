@@ -2413,7 +2413,7 @@ html[dir="rtl"] .footer-links a:hover {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.4s ease;
 }
 
@@ -2687,12 +2687,21 @@ html.dark-mode .product-card__quote-pill {
   .product-card__badges { max-width: calc(100% - 52px); }
 }
 
-/* --- header search --- */
-.header-search { position: relative; display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; max-width: 420px; height: 42px; padding: 0 6px 0 16px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-card); }
+
+/* --- header search (collapsed to a magnifier icon; opens on click) --- */
+.header-search { position: relative; display: none; align-items: center; gap: 8px; flex: 0 1 260px; min-width: 0; height: 42px; padding: 0 6px 0 16px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-card); }
+.header-search.is-open { display: flex; animation: headerSearchIn .2s ease; }
 .header-search:focus-within { border-color: var(--accent-gold); }
 .header-search > i { color: var(--text-muted); font-size: 0.85rem; }
-.header-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-main); font-size: 0.875rem; }
-.header-search button { flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--accent-plum); color: #fff; cursor: pointer; }
+.header-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; box-shadow: none; -webkit-appearance: none; appearance: none; background: transparent; color: var(--text-main); font-size: 0.875rem; }
+.header-search input:focus, .header-search input:focus-visible { outline: 0; box-shadow: none; background: transparent; }
+.header-search [data-search-submit] { flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--accent-plum); color: #fff; cursor: pointer; }
+.header-search-toggle .icon-search-close { display: none; }
+.header-search-toggle[aria-expanded="true"] .icon-search-open { display: none; }
+.header-search-toggle[aria-expanded="true"] .icon-search-close { display: inline-block; }
+
+@keyframes headerSearchIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+
 
 @media screen and (max-width: 991px) {
   .main-header .container { flex-wrap: wrap; row-gap: 10px; }
@@ -3604,3 +3613,13 @@ html.dark-mode [data-qty-input] {
   .hero3 *, .hero3 *::before, .hero3 *::after { animation: none !important; }
   .hero3-js .hero3:not(.play) :is(.hero3-badge, .hero3-word, .hero3-sub) { opacity: 1; }
 }
+
+/* ---- hero: plain banner in the header colour (light + dark), thin gold line on top; video removed ---- */
+.hero3 { background: var(--bg-main); color: var(--text-main); }
+.hero3 h1, .hero3 .hero3-title { color: var(--text-main); text-shadow: none; }
+.hero3 h1 em, .hero3 .hero3-title em { color: var(--accent-gold-text); }
+.hero3-sub { color: var(--text-muted); font-weight: 400; text-shadow: none; }
+.hero3-badge { border: 0; background: none; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--accent-gold-text); font-weight: 600; }
+.hero3-badge::before { display: none; }
+/* the line between header and banner is the header's own bottom border, in gold (homepage only) */
+.main-header-wrapper:has(+ .hero3) .main-header { border-bottom-color: var(--accent-gold); }
