@@ -24,7 +24,7 @@
         </nav>
 
 
-        <form class="header-search" action="{% url 'products:list' %}" method="get" role="search" data-search-container
+        <form class="header-search" id="headerSearch" action="{% url 'products:list' %}" method="get" role="search" data-search-container
           autocomplete="off">
           <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
           <input type="search" name="q" value="{{ request.GET.q }}" data-search-input
@@ -36,6 +36,12 @@
         </form>
 
         <div class="header-actions">
+          <button class="icon-action-btn header-search-toggle" type="button" data-search-toggle
+            aria-controls="headerSearch" aria-expanded="false" aria-label="{% trans 'Ara' %}">
+            <i class="fa-solid fa-magnifying-glass icon-search-open" aria-hidden="true"></i>
+            <i class="fa-solid fa-xmark icon-search-close" aria-hidden="true"></i>
+          </button>
+
           <button class="icon-action-btn theme-toggle-btn" id="themeToggle" type="button"
             aria-label="{% trans 'Temayı değiştir' %}">
             <i class="fa-solid fa-moon moon-icon"></i>
@@ -73,13 +79,6 @@
   {% if request.resolver_match.view_name == 'core:home' %}
   <script>document.documentElement.classList.add("hero3-js");</script>
   <div class="hero3" data-hero3>
-    <video class="hero3-media" autoplay muted loop playsinline preload="auto">
-      <source src="{% static 'vendor/video/hero-banner.mp4' %}" type="video/mp4">
-    </video>
-
-    <div class="hero3-shade"></div>
-    <div class="hero3-orb hero3-orb--plum"></div>
-
     <div class="container hero3-in">
       <span class="hero3-badge">{% trans "Toptan satışa özel" %}</span>
       {# H1 artık sadece SEO slider'ında (seo_slider.html); video başlığı görsel olarak aynı kaldı, etiketi <p> #}

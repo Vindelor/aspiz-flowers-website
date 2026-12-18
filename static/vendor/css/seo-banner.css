@@ -23,3 +23,22 @@
   .sb-h2 { font-size: 1.45rem; }
   .sb-card p { font-size: .9rem; line-height: 1.7; }
 }
+
+/* --- compact layout (text only; nothing is hidden, so SEO text stays in the HTML) --- */
+.sb-card p { font-size: .8rem; line-height: 1.55; }
+@media (min-width: 768px) {
+  .sb-grid { grid-template-columns: 1fr 1fr; gap: 16px 28px; margin-top: 18px; }
+  .sb-card p { font-size: .78rem; line-height: 1.55; }
+  .sb-h2 { font-size: 1.15rem; }
+}
+@media (min-width: 1100px) { .sb-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Ürün grupları: yalnızca başlık + açıklama */
+.pg { display: grid; grid-template-columns: 1fr; gap: 4px 36px; margin: 8px 0 28px; }
+.pg-item { padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent); }
+.pg-title { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 1.1rem; line-height: 1.2; }
+.pg-title a { color: var(--text-main); text-decoration: none; }
+.pg-title a:hover { color: var(--accent-gold-text); }
+.pg-desc { margin: 2px 0 0; font-size: .78rem; line-height: 1.55; color: var(--text-muted); }
+@media (min-width: 768px) { .pg { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .pg { grid-template-columns: repeat(4, 1fr); } }

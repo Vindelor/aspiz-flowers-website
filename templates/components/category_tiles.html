@@ -1,0 +1,10 @@
+{% if categories %}
+<section class="cat-tiles" aria-label="Kategoriler">
+  {% for cat in categories %}
+  <a class="cat-tile" href="{% url 'products:by_category' cat.slug %}">
+    {% if cat.icon %}<img class="cat-tile-img" src="{{ cat.icon.url }}" alt="" loading="lazy" decoding="async">{% endif %}
+    <span class="cat-tile-name">{{ cat.name }}</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}

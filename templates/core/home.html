@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% load static %}
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'vendor/css/story-cards.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/css/category-tiles.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/css/promo-section.css' %}">
   {# ince reklam bandı kapatıldı: <link rel="stylesheet" href="{% static 'vendor/css/promo-banner.css' %}"> #}
   <link rel="stylesheet" href="{% static 'vendor/css/seo-banner.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/css/blog.css' %}">
 {% endblock %}
 {% block content %}
-  {# Banner'ın altındaki Instagram story tarzı kartlar (admin: Story cards) #}
-  {% include "components/story_cards.html" %}
+  {# Story kartları (daireler) ana sayfadan kaldırıldı: components/story_cards.html #}
 
   <div class="space-y-6">
     {% for section in sections %}
       {% include "components/product_section.html" with title=section.title products=section.products bg=section.bg see_all_url=section.see_all_url promo=section.promo %}
+      {% if forloop.first %}{% include "components/category_tiles.html" %}{% endif %}
     {% endfor %}
   </div>
 
