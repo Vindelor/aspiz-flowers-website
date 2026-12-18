@@ -183,7 +183,7 @@
     </div>
   </nav>
   <!-- Category circles (image comes from Category.icon, uploaded in the admin panel) -->
-  {% if nav_categories %}
+  {% if nav_categories and request.resolver_match.view_name != 'core:home' %}
   <div class="category-slider">
     <div class="container">
       <div class="slider-track" data-slider-track tabindex="0" role="region"
