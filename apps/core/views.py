@@ -61,21 +61,10 @@ def home(request):
     categories = Category.objects.all()
     active_products = Product.objects.filter(is_active=True).select_related("category")
 
-    badge_sections = []
-    for badge_value, title in EXTRA_BADGE_SECTION_TITLES.items():
-        products = active_products.filter(badge=badge_value).order_by(pinned_first("badge_order"), "-created_at")[:12]
-        if products:
-            badge_sections.append({
-                "title": title,
-                "products": products,
-                "see_all_url": f"{reverse('products:list')}?badge={badge_value}",
-            })
-
     # Ordered list of the home page sections that actually have products, so
     # the template can drop the promo banner between the 3rd and 4th section
     # no matter which optional sections (popular / deals / badges) exist.
     popular_products = active_products.filter(badge=Product.Badge.POPULAR).order_by(pinned_first("popular_order"), "-created_at")[:12]
-    new_products = active_products.order_by(pinned_first("new_order"), "-created_at")[:12]
     deal_products = active_products.filter(discount_percent__gt=0).order_by(pinned_first("deal_order"), "-created_at")[:12]
 
     sections = []
@@ -83,15 +72,10 @@ def home(request):
         sections.append({"title": "Popüler Ürünler", "products": popular_products,
                          "see_all_url": f"{reverse('products:list')}?filter=popular",
                          "promo": True, "bg": ""})
-    sections.append({"title": "Yeni Ürünler", "products": new_products,
-                     "see_all_url": f"{reverse('products:list')}?filter=new",
-                     "promo": False, "bg": "bg-white"})
     if deal_products:
         sections.append({"title": "Fırsat Ürünleri", "products": deal_products,
                          "see_all_url": f"{reverse('products:list')}?filter=deal",
                          "promo": False, "bg": "bg-orange-50"})
-    for extra in badge_sections:
-        sections.append({**extra, "promo": False, "bg": ""})
 
     context = {
 
@@ -100,11 +84,8 @@ def home(request):
         "sections": sections,
         "product_groups": build_product_groups(active_products, categories),
         "categories": categories,
-        "new_products": new_products,
         "deal_products": deal_products,
         "popular_products": popular_products,
-
-        "badge_sections": badge_sections,
 
         "new_url": f"{reverse('products:list')}?filter=new",
         "deal_url": f"{reverse('products:list')}?filter=deal",

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block extra_head %}
+  <link rel="stylesheet" href="{% static 'vendor/css/story-cards.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/css/category-tiles.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/css/promo-section.css' %}">
   {# ince reklam bandı kapatıldı: <link rel="stylesheet" href="{% static 'vendor/css/promo-banner.css' %}"> #}
@@ -14,6 +15,9 @@
     {% for section in sections %}
       {% include "components/product_section.html" with title=section.title products=section.products bg=section.bg see_all_url=section.see_all_url promo=section.promo %}
       {% if forloop.first %}{% include "components/category_tiles.html" %}{% endif %}
+    {% empty %}
+      {% include "components/category_tiles.html" %}
+
     {% endfor %}
   </div>
 

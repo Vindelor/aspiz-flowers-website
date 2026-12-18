@@ -2701,8 +2701,6 @@ html.dark-mode .product-card__quote-pill {
 .header-search-toggle[aria-expanded="true"] .icon-search-close { display: inline-block; }
 
 @keyframes headerSearchIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
-
-
 @media screen and (max-width: 991px) {
   .main-header .container { flex-wrap: wrap; row-gap: 10px; }
   /* second row, full width; 16px font stops iOS from zooming on focus */
