@@ -1757,12 +1757,14 @@ html.dark-mode .register-link {
    8. FOOTER & NOTIFICATIONS
    ========================================================================== */
 .site-footer {
-  background: var(--bg-nav);
+  /* Üstündeki koyu harita bölümünün (turkey-map.css) devamı: aynı tabana (#150709) bağlanır,
+     arada çizgi/renk kopması olmaz. */
+  background: linear-gradient(180deg, rgba(32, 10, 18, .85) 0, rgba(32, 10, 18, 0) 200px), #130608;
   color: var(--text-nav);
   padding-top: 4rem;
   margin: 0;
   border-radius: 0;
-  border-top: 1px solid var(--border-color);
+  border-top: 0;
   box-shadow: none;
   overflow: hidden;
 }

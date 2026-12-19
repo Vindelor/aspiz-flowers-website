@@ -10,9 +10,9 @@
 </div>
 <div class="pg">
   {% for g in product_groups %}
-  <div class="pg-item">
-    <h3 class="pg-title"><a href="{{ g.url }}">{{ g.title }}</a></h3>
-    <p class="pg-desc">{{ g.desc }}</p>
+  <div class="pg-item acc" data-acc>
+    <h3 class="pg-title"><a href="{{ g.url }}">{{ g.title }}</a><button type="button" class="acc-btn acc-chev" data-acc-btn aria-expanded="false" aria-controls="pg-acc-{{ forloop.counter }}" aria-label="{{ g.title }} açıklamasını göster"></button></h3>
+    <div class="acc-body" id="pg-acc-{{ forloop.counter }}"><div class="acc-inner"><p class="pg-desc">{{ g.desc }}</p></div></div>
   </div>
   {% endfor %}
 </div>

@@ -3,6 +3,7 @@
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'vendor/css/story-cards.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/css/category-tiles.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/css/hero-showcase.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/css/promo-section.css' %}">
   {# ince reklam bandı kapatıldı: <link rel="stylesheet" href="{% static 'vendor/css/promo-banner.css' %}"> #}
   <link rel="stylesheet" href="{% static 'vendor/css/seo-banner.css' %}">
@@ -10,14 +11,15 @@
 {% endblock %}
 {% block content %}
   {# Banner'ın altındaki Instagram story tarzı kartlar (admin: Story cards) #}
-  {% include "components/story_cards.html" %}
+  {% load story_tags hero_tags %}{% story_row %}
 
   <div class="space-y-6">
     {% for section in sections %}
       {% include "components/product_section.html" with title=section.title products=section.products bg=section.bg see_all_url=section.see_all_url promo=section.promo %}
-      {% if forloop.first %}{% include "components/category_tiles.html" %}{% endif %}
+      {% if forloop.first %}{% include "components/category_tiles.html" %}{% hero_showcase %}{% endif %}
     {% empty %}
       {% include "components/category_tiles.html" %}
+      {% hero_showcase %}
     {% endfor %}
   </div>
 
@@ -29,6 +31,8 @@
 
 {% endblock %}
 {% block extra_js %}
+  <script src="{% static 'vendor/js/hero-showcase.js' %}" defer></script>
+  <script src="{% static 'vendor/js/seo-acc.js' %}" defer></script>
   {# <script src="{% static 'vendor/js/blog.js' %}" defer></script> (imleç parıltısı kapatıldı) #}
   <script src="{% static 'vendor/js/promo-timer.js' %}" defer></script>
   {# <script src="{% static 'vendor/js/promo-banner.js' %}" defer></script> #}

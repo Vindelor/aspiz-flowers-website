@@ -42,3 +42,28 @@
 .pg-desc { margin: 2px 0 0; font-size: .78rem; line-height: 1.55; color: var(--text-muted); }
 @media (min-width: 768px) { .pg { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1100px) { .pg { grid-template-columns: repeat(4, 1fr); } }
+
+/* --- Başlık + açılır metin (SEO güvenli) ---------------------------------
+   Metin HTML'de durur; display:none / hidden KULLANILMAZ. Kapalıyken yalnızca satır
+   yüksekliği 0 + saydamlık ile gizlenir. Masaüstünde hover / klavye odağı, dokunmatikte
+   tıklama (aria-expanded) ile açılır. Giriş paragrafı (.sb-lead) her zaman görünür. */
+.acc-btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.acc-btn:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 3px; border-radius: 4px; }
+.sb-h2 .acc-btn { width: 100%; justify-content: space-between; }
+.sb-h2 .acc-btn::after, .acc-chev::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 3px;
+  border-right: 1.5px solid var(--accent-gold-text); border-bottom: 1.5px solid var(--accent-gold-text);
+  transform: rotate(45deg) translateY(-2px); transition: transform .3s ease; }
+.acc-chev { width: 26px; height: 26px; justify-content: center; margin-left: 4px; vertical-align: middle; }
+.pg-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.acc-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s ease, opacity .3s ease; }
+.acc-inner { overflow: hidden; min-height: 0; }
+.acc.is-open .acc-body, .acc:focus-within .acc-body { grid-template-rows: 1fr; opacity: 1; }
+.acc.is-open .acc-btn::after { transform: rotate(-135deg) translateY(-2px); }
+@media (hover: hover) and (pointer: fine) {
+  .acc:hover .acc-body { grid-template-rows: 1fr; opacity: 1; }
+  .acc:hover .acc-btn::after { transform: rotate(-135deg) translateY(-2px); }
+}
+.sb-grid, .pg { align-items: start; }
+.sb-card { padding-bottom: 6px; }
+.sb-card .acc-inner > p:first-child { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .acc-body, .acc-btn::after { transition: none; } }
