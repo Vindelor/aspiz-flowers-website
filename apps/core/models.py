@@ -118,4 +118,51 @@ class StoryCard(models.Model):
     @property
     def public_image_url(self):
         """Absolute image URL for link previews (og:image)."""
+
         return settings.SITE_BASE_URL.rstrip("/") + self.image.url
+
+class HeroBanner(models.Model):
+    """
+    Dekor fotoğrafı bannerı (ana sayfada kategorilerin altında). Fotoğraflar
+    otomatik döner; yanındaki tek kartlı alanda, bu fotoğrafta kullanılan
+    ürünler (kendi ürün kartlarımız) sırayla gösterilir.
+    """
+
+    image = models.ImageField(
+        upload_to="hero/%Y/%m/",
+        validators=[validate_image_size],
+        help_text="Dekor fotoğrafı. En iyi oran 16:9 (ör. 1344x756).",
+    )
+    title = models.CharField(max_length=80, help_text="Fotoğraf üstündeki kısa başlık. Aynı zamanda görselin alt metnidir.")
+    subtitle = models.CharField(max_length=140, blank=True, help_text="Opsiyonel kısa açıklama.")
+    link_url = models.CharField(
+        max_length=300, blank=True,
+        help_text="Boş bırakılırsa 'Tüm Ürünler' sayfasına gider.",
+    )
+    products = models.ManyToManyField(
+        "products.Product", blank=True, related_name="hero_banners",
+        help_text="Bu fotoğrafta kullanılan ürünler. Yanda tek kart olarak sırayla gösterilir.",
+    )
+    order = models.PositiveIntegerField(default=0, help_text="Küçük sayı önce gösterilir.")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    HERO_MAX_SIZE = (1600, 900)
+
+    class Meta:
+        ordering = ["order", "-created_at"]
+        verbose_name = "hero banner"
+        verbose_name_plural = "hero banners"
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        if self.image and not self.image._committed:
+            StoryCard._compress(self.image, self.HERO_MAX_SIZE)
+        super().save(*args, **kwargs)
+
+    @property
+    def url(self):
+        return self.link_url or reverse("products:list")
+

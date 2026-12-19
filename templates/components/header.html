@@ -34,6 +34,17 @@
           <div class="search-results" data-search-results></div>
         </form>
 
+        <form class="header-search" id="headerSearch" action="{% url 'products:list' %}" method="get" role="search" data-search-container
+          autocomplete="off">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" name="q" value="{{ request.GET.q }}" data-search-input
+            placeholder="{% trans 'Ürün ara...' %}" aria-label="{% trans 'Ürün ara' %}" autocomplete="off">
+          <button type="submit" data-search-submit aria-label="{% trans 'Ara' %}">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <div class="search-results" data-search-results></div>
+        </form>
+
         <div class="header-actions">
           <button class="icon-action-btn header-search-toggle" type="button" data-search-toggle
             aria-controls="headerSearch" aria-expanded="false" aria-label="{% trans 'Ara' %}">
@@ -71,6 +82,17 @@
 
       </div>
     </div>
+
+    <nav class="badge-bar" aria-label="{% trans 'Koleksiyonlar' %}">
+      <div class="container badge-bar-track">
+        <a class="badge-bar-link{% if request.GET.badge == 'editor' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=editor">{% trans "Editörün Seçimi" %}</a>
+        <a class="badge-bar-link{% if request.GET.badge == 'new' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=new">{% trans "Yeni Sezon" %}</a>
+        <a class="badge-bar-link{% if request.GET.badge == 'deal' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=deal">{% trans "Fırsat" %}</a>
+        <a class="badge-bar-link{% if request.GET.badge == 'popular' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=popular">{% trans "Popüler" %}</a>
+        <a class="badge-bar-link{% if request.GET.badge == 'special' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=special">{% trans "Özel Seri" %}</a>
+        <a class="badge-bar-link{% if request.GET.badge == 'low_stock' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=low_stock">{% trans "Tükenmek Üzere" %}</a>
+      </div>
+    </nav>
   </div>
 
   <!-- 2. Top Banner (Video Hero) — homepage only: keeps inner pages light & fast on mobile.

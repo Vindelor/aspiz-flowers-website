@@ -1,0 +1,31 @@
+/* Bar under the header: product collections by badge (Editörün Seçimi, Yeni Sezon, ...). */
+.badge-bar {
+  background: var(--bg-main);
+  border-bottom: 1px solid var(--accent-gold);
+}
+/* the header's own bottom line turns gold too, so the two bars are split by a thin gold line */
+.main-header:has(+ .badge-bar) { border-bottom-color: var(--accent-gold); }
+.badge-bar-track {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  overflow-x: auto;
+  padding: .5rem 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.badge-bar-track::-webkit-scrollbar { display: none; }
+.badge-bar-link {
+  flex: 0 0 auto;
+  color: var(--text-main);
+  font-size: .8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  padding: .35rem .8rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background .2s, color .2s;
+}
+.badge-bar-link:hover { background: var(--bg-card); color: var(--accent-plum); }
+.badge-bar-link.is-active { border-color: var(--accent-gold); color: var(--accent-gold-text); }

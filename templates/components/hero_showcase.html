@@ -1,0 +1,50 @@
+{% comment %}
+Kategorilerin altındaki dekor bannerı. Solda otomatik dönen fotoğraflar (hepsi "Tüm Ürünler"e
+veya admin'de girilen linke gider), sağda aynı yükseklikte tek bir ürün kartı: gösterilen
+fotoğrafta kullanılan ürünler sırayla değişir. Ürünler veritabanındaki gerçek kartlardır
+(components/product_card.html). Yönetim: Admin -> Hero banners.
+Stil: static/vendor/css/hero-showcase.css | Mantık: static/vendor/js/hero-showcase.js
+{% endcomment %}
+{% if banners %}
+<section class="hs{% if not has_products %} hs--solo{% endif %}" aria-label="Dekor örnekleri" data-hs>
+  <div class="hs-banner">
+    <div class="hs-stage">
+      {% for b in banners %}
+      <a class="hs-slide{% if forloop.first %} is-on{% endif %}" href="{{ b.url }}" data-hs-slide
+         {% if not forloop.first %}tabindex="-1" aria-hidden="true"{% endif %}>
+        <img src="{{ b.image.url }}" alt="{{ b.title }}" width="1600" height="900"
+             {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+        <span class="hs-cap">
+          <strong>{{ b.title }}</strong>
+          {% if b.subtitle %}<span>{{ b.subtitle }}</span>{% endif %}
+        </span>
+      </a>
+      {% endfor %}
+      {% if banners|length > 1 %}
+      <div class="hs-dots" role="tablist" aria-label="Banner seç">
+        {% for b in banners %}
+        <button type="button" class="hs-dot{% if forloop.first %} is-on{% endif %}" data-hs-dot="{{ forloop.counter0 }}"
+                aria-label="{{ b.title }}"></button>
+        {% endfor %}
+      </div>
+      <span class="hs-bar" data-hs-bar aria-hidden="true"></span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if has_products %}
+  <aside class="hs-side" aria-label="Bu dekorda kullanılan ürünler">
+    <p class="hs-side-title">Bu dekorda kullanılan ürünler</p>
+    <div class="hs-cards">
+      {% for b in banners %}{% with si=forloop.counter0 %}
+        {% for product in b.hero_products %}
+        <div class="hs-card{% if forloop.parentloop.first and forloop.first %} is-on{% endif %}" data-hs-card data-slide="{{ si }}">
+          {% include "components/product_card.html" with product=product %}
+        </div>
+        {% endfor %}
+      {% endwith %}{% endfor %}
+    </div>
+  </aside>
+  {% endif %}
+</section>
+{% endif %}
