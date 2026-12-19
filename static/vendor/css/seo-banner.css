@@ -67,3 +67,4 @@
 .sb-card { padding-bottom: 6px; }
 .sb-card .acc-inner > p:first-child { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .acc-body, .acc-btn::after { transition: none; } }
+

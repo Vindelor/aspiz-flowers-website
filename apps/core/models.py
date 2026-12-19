@@ -118,6 +118,7 @@ class StoryCard(models.Model):
     @property
     def public_image_url(self):
         """Absolute image URL for link previews (og:image)."""
+
         return settings.SITE_BASE_URL.rstrip("/") + self.image.url
 
 class HeroBanner(models.Model):
@@ -164,3 +165,4 @@ class HeroBanner(models.Model):
     @property
     def url(self):
         return self.link_url or reverse("products:list")
+
