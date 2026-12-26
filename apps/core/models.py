@@ -10,6 +10,8 @@ from PIL import Image, ImageOps
 
 from apps.products.models import validate_image_size
 
+from .seo_html import validate_link, validate_plain, validate_seo_text
+
 # Card photos are shown at ~140px wide (cards) / ~420px wide (card page), so
 # phone-sized originals are shrunk once at upload time (same idea as
 # ProductImage._compress) to keep the homepage fast.
@@ -166,3 +168,170 @@ class HeroBanner(models.Model):
     def url(self):
         return self.link_url or reverse("products:list")
 
+
+class HomeSeoContent(models.Model):
+    """
+    Ana sayfadaki SEO metinleri (tek kayıt): sayfa başlığı/açıklaması, H1 + giriş, "Ticari Kullanıma Göre
+    Ürün Grupları" başlığı + girişi. H2 bölümleri ve H3 ürün grupları alt kayıtlardır (HomeSeoSection /
+    HomeSeoGroup). SEO uzmanı bunları Admin -> "Ana sayfa SEO içeriği" ekranından düzenler.
+    """
+
+    seo_title = models.CharField(
+        "Sayfa başlığı (title)", max_length=120, blank=True, validators=[validate_plain],
+        help_text="Google sonuçlarında görünen başlık. İdeal: 30-60 karakter, ana anahtar kelimeyi içersin. Boşsa varsayılan kullanılır.",
+    )
+    meta_description = models.CharField(
+        "Meta açıklama", max_length=320, blank=True, validators=[validate_plain],
+        help_text="Google sonuçlarında başlığın altında görünen açıklama. İdeal: 120-160 karakter. Boşsa varsayılan kullanılır.",
+    )
+    primary_keyword = models.CharField(
+        "Ana anahtar kelime", max_length=100, default="toptan yapay çiçek", validators=[validate_plain],
+        help_text="Sadece SEO kontrol listesi içindir, sayfada görünmez. H1, giriş ve başlıklarda geçip geçmediğini denetler.",
+    )
+    h1 = models.CharField(
+        "H1 başlığı", max_length=200, validators=[validate_plain],
+        help_text="Sayfadaki TEK H1. İdeal: 20-80 karakter, ana anahtar kelimeyi içersin. Etiket yazmayın.",
+    )
+    h1_accent = models.CharField(
+        "H1 vurgulu kısım", max_length=100, blank=True, validators=[validate_plain],
+        help_text="H1 içinde altın renkli italik görünecek kısım. H1’de aynen geçmelidir (ör. Yapay Çiçek). Boş bırakılabilir.",
+    )
+    lead = models.TextField(
+        "Giriş metni (H1 altı)", validators=[validate_seo_text],
+        help_text="H1’in altındaki, her zaman görünen paragraf. İdeal: 40+ kelime, ana anahtar kelime ilk cümlelerde geçsin. "
+                  "Kullanılabilir etiketler: &lt;strong&gt; &lt;em&gt; &lt;mark&gt; &lt;a href=&quot;/...&quot;&gt; &lt;br&gt;.",
+    )
+    groups_h2 = models.CharField(
+        "Ürün grupları H2 başlığı", max_length=200, validators=[validate_plain],
+        help_text="Ürün gruplarının (H3) üstündeki H2 başlığı.",
+    )
+    groups_h2_accent = models.CharField(
+        "Ürün grupları H2 vurgulu kısım", max_length=100, blank=True, validators=[validate_plain],
+        help_text="H2 içinde altın renkli italik görünecek kısım; H2’de aynen geçmelidir.",
+    )
+    groups_intro = models.TextField(
+        "Ürün grupları giriş metni", validators=[validate_seo_text],
+        help_text="Ürün gruplarının üstündeki kısa paragraf. Aynı etiketler kullanılabilir.",
+    )
+    updated_at = models.DateTimeField("Son güncelleme", auto_now=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, editable=False,
+        on_delete=models.SET_NULL, related_name="+", verbose_name="Son güncelleyen",
+    )
+
+    class Meta:
+        verbose_name = "Ana sayfa SEO içeriği"
+        verbose_name_plural = "Ana sayfa SEO içeriği"
+
+    def __str__(self):
+        return "Ana sayfa SEO içeriği"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # tek kayıt
+        super().save(*args, **kwargs)
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        errors = {}
+        if self.h1_accent and self.h1_accent not in self.h1:
+            errors["h1_accent"] = "Vurgulu kısım H1 içinde aynen geçmelidir."
+        if self.groups_h2_accent and self.groups_h2_accent not in self.groups_h2:
+            errors["groups_h2_accent"] = "Vurgulu kısım H2 içinde aynen geçmelidir."
+        if errors:
+            raise ValidationError(errors)
+
+    @staticmethod
+    def _split(text, accent):
+        if accent and accent in text:
+            before, _, after = text.partition(accent)
+            return before, accent, after
+        return text, "", ""
+
+    @property
+    def h1_parts(self):
+        return self._split(self.h1, self.h1_accent)
+
+    @property
+    def groups_h2_parts(self):
+        return self._split(self.groups_h2, self.groups_h2_accent)
+
+    @classmethod
+    def load(cls):
+        """Tek kaydı döndürür; yoksa sitenin mevcut metinleriyle oluşturur."""
+        obj, created = cls.objects.get_or_create(pk=1, defaults=cls._defaults())
+        if created:
+            from .seo_defaults import DEFAULT_CONTENT as D
+            for i, sec in enumerate(D["sections"]):
+                HomeSeoSection.objects.create(seo=obj, order=i, **sec)
+            for i, grp in enumerate(D["groups"]):
+                HomeSeoGroup.objects.create(seo=obj, order=i, **grp)
+        return obj
+
+    @staticmethod
+    def _defaults():
+        from .seo_defaults import DEFAULT_CONTENT as D
+        keys = ("seo_title", "meta_description", "primary_keyword", "h1", "h1_accent", "lead",
+                "groups_h2", "groups_h2_accent", "groups_intro")
+        return {k: D[k] for k in keys}
+
+
+class HomeSeoSection(models.Model):
+    """H1’in altındaki H2 bölümlerinden biri (başlık + açılır metin). Metin HTML’de durur, display:none yoktur."""
+
+    seo = models.ForeignKey(HomeSeoContent, on_delete=models.CASCADE, related_name="sections")
+    heading = models.CharField(
+        "H2 başlığı", max_length=200, validators=[validate_plain],
+        help_text="Bu bölümün H2 başlığı. Her başlık benzersiz olmalı; etiket yazmayın.",
+    )
+    body = models.TextField(
+        "Metin", validators=[validate_seo_text],
+        help_text="Paragrafları boş satırla ayırın. İdeal: en az 60 kelime. Kullanılabilir etiketler: "
+                  "&lt;strong&gt; &lt;em&gt; &lt;mark&gt; &lt;a href=&quot;/...&quot;&gt; &lt;br&gt;. Aynı paragrafı başka yerde tekrar etmeyin.",
+    )
+    order = models.PositiveIntegerField("Sıra", default=0, help_text="Küçük sayı önce gösterilir.")
+    is_active = models.BooleanField("Yayında", default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "H2 bölümü"
+        verbose_name_plural = "H2 bölümleri (H1 altı)"
+
+    def __str__(self):
+        return self.heading
+
+
+class HomeSeoGroup(models.Model):
+    """"Ticari Kullanıma Göre Ürün Grupları" altındaki H3 gruplarından biri."""
+
+    seo = models.ForeignKey(HomeSeoContent, on_delete=models.CASCADE, related_name="groups")
+    title = models.CharField(
+        "H3 başlığı", max_length=120, validators=[validate_plain],
+        help_text="Grup adı (H3). Başlığa tıklayınca gidilen sayfa aşağıdaki linkten veya kategoriden gelir.",
+    )
+    description = models.TextField(
+        "Açıklama", validators=[validate_seo_text],
+        help_text="Başlığın altında açılan kısa metin. İdeal: en az 15 kelime. Kullanılabilir etiketler: &lt;strong&gt; &lt;em&gt; &lt;mark&gt; &lt;a href&gt; &lt;br&gt;.",
+    )
+    link_url = models.CharField(
+        "Link (opsiyonel)", max_length=300, blank=True, validators=[validate_link],
+        help_text="Boşsa, aşağıdaki kelimelerden biri kategori adında geçen ilk kategoriye gider; bulunamazsa “Tüm Ürünler”e. "
+                  "Elle girerseniz / ile başlayan site içi bir adres olsun (ör. /products/category/gul/).",
+    )
+    keywords = models.CharField(
+        "Kategori eşleştirme kelimeleri", max_length=300, blank=True,
+        help_text="Virgülle ayırın (ör. gül, gul). Link boşken doğru kategoriyi bulmak için kullanılır; sayfada görünmez.",
+    )
+    order = models.PositiveIntegerField("Sıra", default=0, help_text="Küçük sayı önce gösterilir.")
+    is_active = models.BooleanField("Yayında", default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "H3 ürün grubu"
+        verbose_name_plural = "H3 ürün grupları"
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def keyword_list(self):
+        return [k.strip().lower() for k in self.keywords.split(",") if k.strip()]

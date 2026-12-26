@@ -4,7 +4,8 @@ from django.urls import reverse
 
 from apps.products.models import Category, Product
 
-from .models import StoryCard
+from .models import HomeSeoContent, StoryCard
+from .seo_report import resolve_group_url
 
 # "Yeni Ürünler" (by created_at) and "Popüler Ürünler" (badge=POPULAR) each
 # already get their own hand-built section below. Every other badge in the
@@ -26,34 +27,15 @@ def pinned_first(field):
     return F(field).asc(nulls_last=True)
 
 
-# Ana sayfadaki "Ürün Grupları": (başlık, açıklama, aranacak kelimeler).
-# Ürünler, kategori adı VEYA ürün adı bu kelimelerden birini içeriyorsa gruba girer.
-# Kendi kategori adlarınıza göre kelimeleri buradan düzenleyebilirsiniz.
-PRODUCT_GROUPS = [
-    ("Yapay gül", "Gül demetleri, çiçekçilerin buketlerinde ve mağazaların satışa sunduğu ürünler arasında değerlendirilebilir.", ["gül", "gul"]),
-    ("Yapay karanfil", "Karanfil modelleri, farklı çiçek türlerini ürün yelpazesinde bulundurmak isteyen işletmeler için bir seçenektir.", ["karanfil"]),
-    ("Yapay kasımpatı", "Kasımpatı demetleri, daha dolgun çiçek formları aranan buket ve aranjmanlarda kullanılabilir.", ["kasımpatı", "kasimpati"]),
-    ("Yapay papatya", "Yapay papatya ürünleri, demet veya çiçek başı gibi farklı formlarla ürün çeşitliliğine katkı sağlar.", ["papatya"]),
-    ("Yapay yeşillik", "Yaprak ve yeşillikler, çiçek demetlerini tamamlayan veya dekoratif düzenlemelerde kullanılan ürünlerdir.", ["yeşillik", "yesillik", "yaprak"]),
-    ("Yapay sarmaşık", "Sarkıt formdaki bitkiler, çiçek demetlerinden farklı bir görünüm gerektiren dekoratif çalışmalara yöneliktir.", ["sarmaşık", "sarmasik", "sarkıt", "sarkit"]),
-    ("Yapay ağaç", "Ağaç formundaki seçenekler, buketlerden ziyade mekân düzenlemesi için değerlendirilen ürün grubudur.", ["ağaç", "agac", "ağac"]),
-    ("Aranjman ürünleri", "Çiçek ve bitkilerin yanında, aranjman yapımında kullanılabilecek sap gibi yardımcı parçalar da ürün yelpazesinde yer alır.", ["aranjman"]),
-]
-
-
-def build_product_groups(active_products, categories):
+def build_product_groups(seo, categories):
+    """H3 ürün grupları: içerik Admin -> Ana sayfa SEO içeriği'nden gelir."""
+    categories = list(categories)
     groups = []
-    for title, desc, keywords in PRODUCT_GROUPS:
-        q = Q()
-        for kw in keywords:
-            q |= Q(category__name__icontains=kw) | Q(name__icontains=kw)
-        products = []  # ana sayfada ürün kartı yok; yalnızca başlık + metin gösterilir
-        url = reverse("products:list")
-        for cat in categories:
-            if any(kw in cat.name.lower() for kw in keywords):
-                url = reverse("products:by_category", args=[cat.slug])
-                break
-        groups.append({"title": title, "desc": desc, "products": products, "url": url})
+    for g in seo.groups.all():
+        if not g.is_active:
+            continue
+        url, _ = resolve_group_url(g, categories)
+        groups.append({"title": g.title, "desc": g.description, "products": [], "url": url})
     return groups
 
 
@@ -77,12 +59,15 @@ def home(request):
                          "see_all_url": f"{reverse('products:list')}?filter=deal",
                          "promo": False, "bg": "bg-orange-50"})
 
+    seo = HomeSeoContent.load()
     context = {
+        "seo": seo,
+        "seo_sections": [sec for sec in seo.sections.all() if sec.is_active],
 
         "story_cards": StoryCard.objects.filter(is_active=True).select_related("category")[:20],
 
         "sections": sections,
-        "product_groups": build_product_groups(active_products, categories),
+        "product_groups": build_product_groups(seo, categories),
         "categories": categories,
         "deal_products": deal_products,
         "popular_products": popular_products,

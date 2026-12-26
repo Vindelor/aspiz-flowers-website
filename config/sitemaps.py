@@ -39,6 +39,13 @@ class StaticViewSitemap(CanonicalSitemap):
     def priority(self, name):
         return self._PRIORITY[name]
 
+    def lastmod(self, name):
+        """Ana sayfa: SEO metni en son ne zaman güncellendiyse o tarih (Google yeniden taramaya değer görsün)."""
+        if name == "core:home":
+            from apps.core.models import HomeSeoContent
+            return HomeSeoContent.objects.values_list("updated_at", flat=True).first()
+        return None
+
 
 class CategorySitemap(CanonicalSitemap):
     changefreq = "weekly"
