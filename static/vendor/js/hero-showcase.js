@@ -1,4 +1,6 @@
+
 /* Dekor bannerı: fotoğrafları ve yandaki iki ürün kartını otomatik değiştirir.
+
    Fare banner'ın veya kartın üstündeyken ve dokunma sırasında durur. */
 (function () {
   var root = document.querySelector('[data-hs]');
@@ -7,7 +9,9 @@
   var dots = [].slice.call(root.querySelectorAll('[data-hs-dot]'));
   var cards = [].slice.call(root.querySelectorAll('[data-hs-card]'));
   var bar = root.querySelector('[data-hs-bar]');
+
   var SLIDE_MS = 5500, CARD_MS = 3500, PER_PAGE = 2;   // yanda aynı anda 2 kart
+
   var cur = 0, cardIdx = 0, paused = false, tSlide, tCard;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -23,6 +27,7 @@
     var start = Math.min(page * PER_PAGE, Math.max(0, n - PER_PAGE));
     list.slice(start, start + PER_PAGE).forEach(function (c) { c.classList.add('is-on'); });
     if (n === 1) list[0].classList.add('is-solo');
+
   }
 
   function restartBar() {
@@ -60,6 +65,6 @@
     root.addEventListener(e, function () { paused = false; show(cur); start(); }, { passive: true });
   });
   document.addEventListener('visibilitychange', function () { document.hidden ? stop() : (show(cur), start()); });
-
   showCard(); restartBar(); start();
+
 })();

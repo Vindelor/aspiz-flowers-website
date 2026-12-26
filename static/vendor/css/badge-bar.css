@@ -30,6 +30,7 @@
 .badge-bar-link:hover { background: var(--bg-card); color: var(--accent-plum); }
 .badge-bar-link.is-active { border-color: var(--accent-gold); color: var(--accent-gold-text); }
 
+
 /* --- Periodic attention motion ---------------------------------------------
    Every ~6 s the links take turns: a small hop + gold flash, left to right.
    Each link only moves for ~0.8 s of the cycle and rests the other time.
@@ -52,3 +53,4 @@
 @media (prefers-reduced-motion: reduce) {
   .badge-bar-link { animation: none; }
 }
+
