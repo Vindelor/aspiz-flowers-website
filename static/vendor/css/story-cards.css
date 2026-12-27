@@ -98,8 +98,6 @@
   .story-card { width: 128px; }
   .story-avatar { width: 3rem; height: 3rem; bottom: -1.35rem; }
   .story-cat { margin-top: 1.7rem; }
-=======
-
 }
 @media (min-width: 1024px) {
   .story-track { gap: 1rem; }
@@ -126,3 +124,72 @@
 }
 .story-detail-btn { width: 100%; justify-content: center; text-align: center; }
 .story-detail-back { color: var(--accent-gold-text, #87652f); font-size: 0.9rem; }
+
+/* --- Story viewer (static/vendor/js/story-viewer.js) -------------------------
+   Glass backdrop, the full photo at its own aspect ratio (never cropped). */
+.sv-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: rgba(30, 12, 20, .38);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  backdrop-filter: blur(22px) saturate(1.25);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .25s ease, visibility 0s linear .25s;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sv-overlay { background: rgba(30, 12, 20, .88); }
+}
+.sv-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease; }
+.sv-lock { overflow: hidden; }
+
+.sv-stage { display: flex; flex-direction: column; align-items: center; gap: .75rem; max-width: 100%; }
+.sv-photo {
+  padding: 0; border: 0; background: none; cursor: pointer; line-height: 0;
+  border-radius: 1.25rem; overflow: hidden;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .25);
+}
+.sv-img {
+  display: block; width: auto; height: auto;
+  max-width: min(92vw, 560px); max-height: 74vh;   /* whole photo, original proportions */
+  object-fit: contain;
+}
+.sv-cap { margin: 0; color: #fff; font-size: .9rem; font-weight: 500; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); text-transform: lowercase; }
+.sv-cap::first-letter { text-transform: uppercase; }
+.sv-wa {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: .7rem 1.6rem; border-radius: 999px;
+  background: #25d366; color: #fff; font-weight: 600; font-size: .95rem; text-decoration: none;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, .35);
+}
+.sv-wa:hover { filter: brightness(1.05); }
+.sv-close {
+  position: absolute; top: max(.75rem, env(safe-area-inset-top)); right: .75rem;
+  width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .18); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.sv-close:hover { background: rgba(255, 255, 255, .3); }
+.sv-photo:focus-visible, .sv-wa:focus-visible, .sv-close:focus-visible { outline: 3px solid var(--accent-gold, #c9a45c); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sv-overlay { transition: none; } }
+
+/* --- Auto-advance: progress bars + arrows -------------------------------------- */
+.sv-bars { position: absolute; top: max(.75rem, env(safe-area-inset-top)); left: 1rem; right: 4.2rem; display: flex; gap: 4px; }
+.sv-bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); overflow: hidden; }
+.sv-bar > i { display: block; height: 100%; width: 0; background: #fff; }
+.sv-bar.is-done > i { width: 100%; }
+.sv-bar.is-active > i { animation: sv-fill var(--sv-dur, 5s) linear forwards; }
+.sv-overlay.is-paused .sv-bar.is-active > i { animation-play-state: paused; }
+@keyframes sv-fill { from { width: 0; } to { width: 100%; } }
+.sv-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.18); color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.sv-nav:hover { background: rgba(255,255,255,.3); }
+.sv-prev { left: max(.5rem, calc(50% - 360px)); }
+.sv-next { right: max(.5rem, calc(50% - 360px)); }
+.sv-nav[hidden], .sv-bars[hidden] { display: none; }
+.sv-nav:focus-visible { outline: 3px solid var(--accent-gold, #c9a45c); outline-offset: 3px; }
+@media (max-width: 640px) { .sv-nav { width: 2.3rem; height: 2.3rem; font-size: 1.4rem; opacity: .85; } }

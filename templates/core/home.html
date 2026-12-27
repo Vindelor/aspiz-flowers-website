@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
+{% block title %}{% if seo.seo_title %}{{ seo.seo_title }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block meta_description %}{% if seo.meta_description %}<meta name="description" content="{{ seo.meta_description }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'vendor/css/story-cards.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/css/category-tiles.css' %}">
@@ -35,6 +37,9 @@
 {% endblock %}
 {% block extra_js %}
   <script src="{% static 'vendor/js/hero-showcase.js' %}" defer></script>
+
+  <script src="{% static 'vendor/js/story-viewer.js' %}" defer></script>
+
   <script src="{% static 'vendor/js/seo-acc.js' %}" defer></script>
   {# <script src="{% static 'vendor/js/blog.js' %}" defer></script> (imleç parıltısı kapatıldı) #}
   <script src="{% static 'vendor/js/promo-timer.js' %}" defer></script>

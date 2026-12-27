@@ -1,7 +1,18 @@
-from django.contrib import admin
-from django.utils.html import format_html
+from django import forms
+from django.contrib import admin, messages
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
+from django.utils.safestring import mark_safe
 
-from .models import HeroBanner, StoryCard
+
+from apps.products.models import Category
+
+from .models import HeroBanner, HomeSeoContent, HomeSeoGroup, HomeSeoSection, StoryCard
+from .seo_report import (
+    H1_MAX, H1_MIN, META_MAX, META_MIN, OK, SECTION_MIN_WORDS, GROUP_MIN_WORDS, LEAD_MIN_WORDS,
+    TITLE_MAX, TITLE_MIN, analyze,
+)
 
 
 @admin.register(StoryCard)
@@ -46,3 +57,122 @@ class HeroBannerAdmin(admin.ModelAdmin):
     @admin.display(description="Ürün sayısı")
     def product_count(self, obj):
         return obj.products.count()
+
+
+
+# ---------------------------------------------------------------------------
+# Ana sayfa SEO içeriği (SEO uzmanı için): H1, giriş, H2 bölümleri, H3 ürün grupları, title/meta
+# ---------------------------------------------------------------------------
+
+def _counter(lo, hi):
+    return {"data-seo-counter": f"{lo}-{hi}"}
+
+
+class HomeSeoContentForm(forms.ModelForm):
+    class Meta:
+        model = HomeSeoContent
+        fields = "__all__"
+        widgets = {
+            "seo_title": forms.TextInput(attrs={"size": 80, **_counter(TITLE_MIN, TITLE_MAX)}),
+            "meta_description": forms.Textarea(attrs={"rows": 3, "cols": 80, **_counter(META_MIN, META_MAX)}),
+            "h1": forms.TextInput(attrs={"size": 80, **_counter(H1_MIN, H1_MAX)}),
+            "h1_accent": forms.TextInput(attrs={"size": 40}),
+            "lead": forms.Textarea(attrs={"rows": 8, "cols": 100, "data-seo-words": LEAD_MIN_WORDS}),
+            "groups_h2": forms.TextInput(attrs={"size": 80}),
+            "groups_h2_accent": forms.TextInput(attrs={"size": 40}),
+            "groups_intro": forms.Textarea(attrs={"rows": 4, "cols": 100}),
+        }
+
+
+class HomeSeoSectionInline(admin.StackedInline):
+    model = HomeSeoSection
+    extra = 0
+    fields = ("heading", "body", "order", "is_active")
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "body":
+            field.widget = forms.Textarea(attrs={"rows": 12, "cols": 100, "data-seo-words": SECTION_MIN_WORDS})
+        elif db_field.name == "heading":
+            field.widget = forms.TextInput(attrs={"size": 80})
+        return field
+
+
+class HomeSeoGroupInline(admin.StackedInline):
+    model = HomeSeoGroup
+    extra = 0
+    fields = ("title", "description", "link_url", "keywords", "order", "is_active")
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "description":
+            field.widget = forms.Textarea(attrs={"rows": 4, "cols": 100, "data-seo-words": GROUP_MIN_WORDS})
+        elif db_field.name in ("title", "link_url", "keywords"):
+            field.widget = forms.TextInput(attrs={"size": 80})
+        return field
+
+
+@admin.register(HomeSeoContent)
+class HomeSeoContentAdmin(admin.ModelAdmin):
+    """Tek kayıt: liste yok, doğrudan düzenleme formu açılır; silinemez, ikinci kayıt eklenemez."""
+
+    form = HomeSeoContentForm
+    inlines = [HomeSeoSectionInline, HomeSeoGroupInline]
+    readonly_fields = ("seo_checklist", "page_link", "updated_at", "updated_by")
+    fieldsets = (
+        ("SEO kontrol listesi", {
+            "fields": ("seo_checklist", "page_link"),
+            "description": "Son kaydedilen içeriğe göre otomatik hesaplanır. Uyarılar kaydı engellemez, yol göstericidir.",
+        }),
+        ("Google sonuçları (title / meta)", {"fields": ("seo_title", "meta_description", "primary_keyword")}),
+        ("H1 ve giriş", {"fields": ("h1", "h1_accent", "lead")}),
+        ("Ürün grupları başlığı (H2)", {"fields": ("groups_h2", "groups_h2_accent", "groups_intro")}),
+        ("Kayıt bilgisi", {"fields": ("updated_at", "updated_by")}),
+    )
+
+    class Media:
+        js = ("vendor/js/admin-seo-counter.js",)
+
+    # --- tek kayıt davranışı ---
+    def has_add_permission(self, request):
+        return not HomeSeoContent.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        obj = HomeSeoContent.load()
+        return redirect(reverse("admin:core_homeseocontent_change", args=[obj.pk]))
+
+    # --- kayıt ---
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        warns = [msg for level, msg in analyze(form.instance, Category.objects.all()) if level != OK]
+        for msg in warns:
+            messages.warning(request, f"SEO uyarısı: {msg}")
+        if not warns:
+            messages.success(request, "SEO kontrol listesindeki tüm kurallar sağlandı.")
+
+    # --- salt okunur alanlar ---
+    @admin.display(description="Kontroller")
+    def seo_checklist(self, obj):
+        if not obj or not obj.pk:
+            return "-"
+        rows = analyze(obj, Category.objects.all())
+        icon = {"ok": ("#1a7f4b", "&#10003;"), "warn": ("#b45309", "&#9888;")}
+        return format_html(
+            '<ul style="list-style:none;margin:0;padding:0;">{}</ul>',
+            format_html_join(
+                "",
+                '<li style="margin:3px 0;color:{};"><b>{}</b> {}</li>',
+                ((icon[lvl][0], mark_safe(icon[lvl][1]), msg) for lvl, msg in rows),
+            ),
+        )
+
+    @admin.display(description="Sayfa")
+    def page_link(self, obj):
+        return format_html('<a href="{}" target="_blank" rel="noopener">Ana sayfayı yeni sekmede aç</a>', reverse("core:home"))
+

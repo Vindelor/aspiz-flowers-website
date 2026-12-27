@@ -1,7 +1,9 @@
-/* Dekor bannerı + tek kartlı ürün alanı. Banner ve kart alanı AYNI yüksekliktedir:
+
+/* Dekor bannerı + yanında iki kartlı ürün alanı. Banner ve kart alanı AYNI yüksekliktedir:
    yükseklik fotoğrafın 16:9 oranından gelir, yan alan grid ile aynı satıra gerilir. */
-.hs { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(240px, 1fr); gap: 20px;
-  align-items: stretch; margin: 8px 0 28px; }
+.hs { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 20px;
+  align-items: stretch; margin: 2.75rem 0 28px !important; }  /* üstteki kategori kartlarından biraz daha uzak; !important: Tailwind space-y-6 üst boşluğu 24px'e eziyor */
+
 .hs--solo { grid-template-columns: 1fr; }
 
 .hs-banner { position: sticky; top: 16px; align-self: start; }
@@ -31,10 +33,17 @@
 /* Başlık ekranda görünmez (kart, banner ile tam aynı hizada başlasın); ekran okuyucular için durur */
 .hs-side-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.hs-cards { position: relative; flex: 1 1 auto; min-height: 0; }
-.hs-card { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateY(12px);
-  transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s; }
-.hs-card.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+
+.hs-cards { position: relative; flex: 1 1 auto; min-height: 0; contain: size;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 12px; }
+/* Görünmeyen kartlar akıştan çıkar (yer kaplamaz), ama yüklenmeye devam eder; görünen iki kart yan yana durur */
+.hs-card { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(12px);
+  transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s; min-width: 0; min-height: 0; }
+.hs-card.is-on { position: relative; inset: auto; opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  transition-delay: 0s; animation: hs-card-in .6s ease both; }
+.hs-card.is-solo { grid-column: 1 / -1; }   /* bu dekorda tek ürün varsa tam genişlik */
+@keyframes hs-card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
 /* kart bütün alanı doldurur: fotoğraf esner, bilgi kısmı sabit kalır */
 .hs-card .product-card { height: 100%; }
 .hs-card .product-media { flex: 1 1 auto; aspect-ratio: auto; min-height: 0; }
@@ -48,5 +57,6 @@
   .hs-cards { flex: none; height: 360px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hs-slide, .hs-card, .hs-dot { transition: none; }
-}
+
+  .hs-slide, .hs-card, .hs-dot { transition: none; animation: none; }
+
