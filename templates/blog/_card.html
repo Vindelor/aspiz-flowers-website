@@ -1,0 +1,17 @@
+{% load home_seo_tags %}
+{# Blog yazı kartı. level="3" verilirse başlık H3 olur (liste sayfasında H2, "Diğer yazılar" bölümünde H3). #}
+<article class="bl-card">
+  <a class="bl-card-media" href="{{ post.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if post.cover_image %}
+      <img src="{{ post.cover_image.url }}" alt="{{ post.cover_alt }}" width="{{ post.cover_width }}" height="{{ post.cover_height }}" loading="lazy" decoding="async">
+    {% else %}
+      <span class="bl-card-ph"><i class="fa-solid fa-seedling"></i></span>
+    {% endif %}
+  </a>
+  <div class="bl-card-body">
+    <p class="bl-meta"><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"d F Y" }}</time> · {{ post.reading_minutes }} dk okuma</p>
+    {% if level == "3" %}<h3 class="bl-card-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>{% else %}<h2 class="bl-card-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>{% endif %}
+    <p class="bl-card-text">{{ post.excerpt|seo_inline }}</p>
+    <a class="bl-more" href="{{ post.get_absolute_url }}">Devamını oku<span class="bl-sr">: {{ post.title }}</span> &rarr;</a>
+  </div>
+</article>

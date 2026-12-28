@@ -1,0 +1,10 @@
+{# Eski blog sayfasındaki "teklif alın" bölümü: aynı görünüm, WhatsApp + Tüm ürünler. #}
+<section class="bp-cta">
+  <div class="bp-orn" aria-hidden="true"><i></i><b></b><i></i></div>
+  <h2 class="bp-h2 bp-rv">Toplu alım için <span class="bp-accent">teklif alın</span></h2>
+  <p class="bp-rv">İSTOÇ’taki mağazamızdan veya WhatsApp üzerinden ürünleri ve adet bilgilerini öğrenin.</p>
+  <div class="bp-actions bp-rv">
+    <a class="bp-btn" href="https://wa.me/{{ shop_whatsapp_display|cut:' '|cut:'+' }}?text={{ 'Merhaba, toplu alım için teklif almak istiyorum.'|urlencode }}" target="_blank" rel="noopener noreferrer">WHATSAPP İLE YAZIN</a>
+    <a class="bp-btn bp-btn-ghost" href="{% url 'products:list' %}">TÜM ÜRÜNLER</a>
+  </div>
+</section>

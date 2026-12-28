@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static home_seo_tags %}
+
+{% block title %}{{ post.effective_seo_title }}{% endblock %}
+
+{% block meta_description %}<meta name="description" content="{{ post.effective_description }}">{% endblock %}
+
+{% block extra_head %}
+  {% if robots_noindex %}<meta name="robots" content="noindex, follow">{% endif %}
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="ASPIZ FLOWERS">
+  <meta property="og:title" content="{{ post.effective_seo_title }}">
+  <meta property="og:description" content="{{ post.effective_description }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  {% if cover_url %}<meta property="og:image" content="{{ cover_url }}">{% if post.cover_width %}<meta property="og:image:width" content="{{ post.cover_width }}"><meta property="og:image:height" content="{{ post.cover_height }}">{% endif %}<meta property="og:image:alt" content="{{ post.cover_alt }}">{% endif %}
+  <meta property="article:published_time" content="{{ post.published_at|date:'c' }}">
+  <meta property="article:modified_time" content="{{ post.updated_at|date:'c' }}">
+  <meta name="twitter:card" content="{% if cover_url %}summary_large_image{% else %}summary{% endif %}">
+  <meta name="twitter:title" content="{{ post.effective_seo_title }}">
+  <meta name="twitter:description" content="{{ post.effective_description }}">
+  {% if cover_url %}<meta name="twitter:image" content="{{ cover_url }}">{% endif %}
+  <script type="application/ld+json">{{ json_ld|safe }}</script>
+  <link rel="stylesheet" href="{% static 'vendor/css/blog.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/css/blog-posts.css' %}">
+{% endblock %}
+
+{% block content %}
+{# Eski blog sayfasıyla aynı görünüm (blog.css, "bp-" sınıfları). Bu sayfadaki TEK H1 yazının başlığıdır (aşağıda). Gövdede yalnızca H2/H3 vardır; "teklif alın", ilgili ürünler ve diğer yazılar bölümleri H2'dir. #}
+<div class="bp-glow" data-bp-glow aria-hidden="true"></div>
+
+<div class="bp bl-wide">
+  {% if preview %}<p class="bl-preview" role="status">Önizleme: bu yazı henüz yayında değil; yalnızca yöneticiler görebilir.</p>{% endif %}
+
+  <nav class="bl-crumbs" aria-label="Sayfa yolu">
+    <a href="{% url 'core:home' %}">Anasayfa</a> <span aria-hidden="true">›</span>
+    <a href="{% url 'blog:index' %}">Blog</a> <span aria-hidden="true">›</span>
+    <span aria-current="page">{{ post.title }}</span>
+  </nav>
+
+  <article class="bl-article">
+    <header class="bp-intro bl-post-intro">
+      {% if post.eyebrow %}<p class="bp-eyebrow bp-a1">{{ post.eyebrow }}</p>{% endif %}
+      {% with p=post.title_parts %}<h1 class="bp-h1 bp-a1">{{ p.0 }}{% if p.1 %}<span class="bp-accent">{{ p.1 }}</span>{% endif %}{{ p.2 }}</h1>{% endwith %}
+      <p class="bl-meta bp-a2">
+        {{ post.author_name }} ·
+        <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"d F Y" }}</time>
+        {% if post.updated_at.date != post.published_at.date %} · Güncelleme: <time datetime="{{ post.updated_at|date:'c' }}">{{ post.updated_at|date:"d F Y" }}</time>{% endif %}
+        · {{ post.reading_minutes }} dk okuma
+      </p>
+      <p class="bp-lead bp-a2">{{ post.excerpt|seo_inline }}</p>
+      <span class="bp-line" aria-hidden="true"></span>
+    </header>
+
+    {% if post.cover_image %}
+    <figure class="bl-cover">
+      <img src="{{ post.cover_image.url }}" alt="{{ post.cover_alt }}" width="{{ post.cover_width }}" height="{{ post.cover_height }}" fetchpriority="high" decoding="async">
+    </figure>
+    {% endif %}
+
+    {% if toc %}
+    <nav class="bl-toc" aria-label="İçindekiler">
+      <p class="bl-toc-title">İçindekiler</p>
+      <ol>{% for t in toc %}<li><a href="#{{ t.id }}">{{ t.text }}</a></li>{% endfor %}</ol>
+    </nav>
+    {% endif %}
+
+    <div class="bl-body">
+      {% for b in blocks %}
+        {% if b.kind == "h2" %}<div class="bp-orn" aria-hidden="true"><i></i><b></b><i></i></div><h2 class="bp-h2" id="{{ b.id }}">{{ b.text }}</h2>
+        {% elif b.kind == "h3" %}<h3 id="{{ b.id }}">{{ b.text }}</h3>
+        {% elif b.kind == "p" %}{{ b.text|seo_paragraphs }}
+        {% elif b.kind == "quote" %}<blockquote class="bl-quote">{{ b.text|seo_paragraphs }}</blockquote>
+        {% elif b.kind == "ul" %}<ul>{% for it in b.items %}<li>{{ it|seo_inline }}</li>{% endfor %}</ul>
+        {% elif b.kind == "ol" %}<ol>{% for it in b.items %}<li>{{ it|seo_inline }}</li>{% endfor %}</ol>
+        {% elif b.kind == "img" %}
+          <figure class="bl-fig">
+            <img src="{{ b.image.url }}" alt="{{ b.alt }}"{% if b.width %} width="{{ b.width }}" height="{{ b.height }}"{% endif %} loading="lazy" decoding="async">
+            {% if b.caption %}<figcaption>{{ b.caption }}</figcaption>{% endif %}
+          </figure>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </article>
+
+  {% include "blog/_cta.html" %}
+
+  {% if products %}
+  <section class="bl-related" aria-labelledby="bl-rel-products">
+    <h2 id="bl-rel-products">İlgili ürünler</h2>
+    <div class="bl-products">
+      {% for product in products %}{% include "components/product_card.html" with product=product %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if more %}
+  <section class="bl-related" aria-labelledby="bl-rel-posts">
+    <h2 id="bl-rel-posts">Diğer yazılar</h2>
+    <div class="bl-grid">
+      {% for post in more %}{% include "blog/_card.html" with post=post level="3" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'vendor/js/blog.js' %}" defer></script>
+{% endblock %}

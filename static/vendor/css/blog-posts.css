@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Blog liste + yazı sayfaları (/blog/, /blog/<slug>/)
+   Görünüm eski blog sayfasıyla aynıdır: giriş, başlık, ornament, düğmeler blog.css'ten ("bp-" sınıfları) gelir.
+   Bu dosya yalnızca yazılara özgü parçaları ekler (kartlar, gövde, içindekiler, ilgili ürünler). Sınıflar "bl-" ön ekli.
+   ========================================================================== */
+.bp.bl-wide { max-width: 1100px; }
+.bl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.bl-crumbs { font-size: .85rem; margin: 18px 0 0; color: var(--text-muted); }
+.bl-crumbs a { color: inherit; text-decoration: none; }
+.bl-crumbs a:hover { color: var(--accent-gold-text); text-decoration: underline; }
+.bl-crumbs [aria-current] { color: var(--text-main); }
+
+.bl-preview { margin: 18px 0 0; padding: 10px 14px; border-radius: 10px; font-size: .9rem; font-weight: 600; text-align: center;
+  background: color-mix(in srgb, var(--accent-gold) 18%, transparent); border: 1px dashed var(--accent-gold); }
+
+.bl-meta { margin: 0; font-size: .8rem; color: var(--text-muted); }
+.bp-intro .bl-meta { margin-top: 18px; letter-spacing: .04em; }
+.bl-post-intro { padding-top: 40px; }
+
+/* ---------- liste ---------- */
+.bl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin-top: 56px; }
+.bl-card { display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border-color);
+  border-radius: 16px; overflow: hidden; transition: transform .4s, box-shadow .4s, border-color .4s; }
+.bl-card:hover { transform: translateY(-4px); border-color: var(--accent-gold); box-shadow: var(--shadow-md, 0 10px 30px rgba(0,0,0,.12)); }
+.bl-card-media { display: block; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--accent-gold) 10%, var(--bg-card)); overflow: hidden; }
+.bl-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+.bl-card:hover .bl-card-media img { transform: scale(1.04); }
+.bl-card-ph { display: grid; place-items: center; width: 100%; height: 100%; font-size: 2rem; color: var(--accent-gold); }
+.bl-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; flex: 1; }
+.bl-card-title { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 1.55rem; line-height: 1.2; }
+.bl-card-title a { color: var(--text-main); text-decoration: none; transition: color .4s; }
+.bl-card-title a:hover { color: var(--accent-gold-text); }
+.bl-card-text { margin: 0; font-size: .93rem; line-height: 1.7; color: var(--text-muted); }
+.bl-more { margin-top: auto; padding-top: 6px; font-size: .72rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--accent-gold-text); text-decoration: none; }
+.bl-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.bl-pager { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 40px; font-size: .95rem; }
+.bl-pager a { color: var(--accent-gold-text); font-weight: 600; text-decoration: none; }
+.bl-pager a:hover { text-decoration: underline; }
+.bl-empty { text-align: center; padding: 48px 0 0; color: var(--text-muted); }
+
+/* ---------- yazı ---------- */
+.bl-article { max-width: 760px; margin: 0 auto; }
+.bl-cover { margin: 40px 0 34px; border-radius: 16px; overflow: hidden; background: var(--bg-card); }
+.bl-cover img { display: block; width: 100%; height: auto; }
+
+.bl-toc { margin: 0 0 10px; padding: 18px 24px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); }
+.bl-toc-title { margin: 0 0 8px; font-weight: 600; font-size: .75rem; letter-spacing: .32em; text-transform: uppercase; color: var(--accent-gold-text); }
+.bl-toc ol { margin: 0; padding-left: 20px; line-height: 1.9; color: var(--text-muted); }
+.bl-toc a { color: inherit; text-decoration: none; }
+.bl-toc a:hover { color: var(--accent-gold-text); text-decoration: underline; }
+
+/* gövde: eski blog gibi ortalı, ince, açık renk (--text-muted) metin; vurgular --text-main / altın */
+.bl-body { font-size: 1rem; line-height: 1.9; text-align: center; color: var(--text-muted); }
+.bl-body .bp-orn { margin-top: 64px; }
+.bl-body .bp-h2 { scroll-margin-top: 90px; }
+.bl-body p { max-width: 720px; margin: 0 auto 16px; }
+.bl-body strong { color: var(--text-main); font-weight: 500; }
+.bl-body em { color: var(--text-main); }
+.bl-body mark { background: none; color: var(--accent-gold-text); font-style: italic; }
+.bl-body a { color: var(--accent-gold-text); text-underline-offset: 4px; }
+.bl-body h3 { margin: 38px 0 12px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
+  font-size: clamp(1.45rem, 3vw, 1.85rem); line-height: 1.2; color: var(--text-main); scroll-margin-top: 90px; }
+.bl-body ul, .bl-body ol { display: table; margin: 0 auto 20px; padding-left: 1.3em; text-align: left; max-width: 720px; }
+.bl-body ul { list-style: disc outside; }       /* site CSS listeleri sıfırlıyor */
+.bl-body ol { list-style: decimal outside; }
+.bl-body li { margin: .3em 0; }
+.bl-body li::marker { color: var(--accent-gold-text); }
+.bl-quote { max-width: 640px; margin: 32px auto; padding: 16px 22px; border-left: 3px solid var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 8%, transparent); border-radius: 0 12px 12px 0; text-align: left; }
+.bl-quote p:last-child { margin-bottom: 0; }
+.bl-fig { margin: 38px 0; }
+.bl-fig img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.bl-fig figcaption { margin-top: 10px; font-size: .85rem; color: var(--text-muted); }
+
+/* ---------- ilgili ürünler / diğer yazılar ---------- */
+.bl-related { margin: 24px 0 0; padding-top: 24px; }
+.bl-related > h2 { margin: 0 0 22px; text-align: center; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
+  font-size: clamp(1.7rem, 3.6vw, 2.2rem); color: var(--text-main); }
+.bl-related .bl-grid { margin-top: 0; }
+.bl-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.bl-products .product-card { width: 100%; }
+
+@media (max-width: 640px) {
+  .bl-post-intro { padding-top: 28px; }
+  .bl-body .bp-orn { margin-top: 48px; }
+  .bl-grid { grid-template-columns: 1fr; margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .bl-card, .bl-card-media img { transition: none; } .bl-card:hover { transform: none; } .bl-card:hover .bl-card-media img { transform: none; } }
