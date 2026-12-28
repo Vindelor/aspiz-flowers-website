@@ -1,6 +1,7 @@
 {% comment %}
 Kategorilerin altındaki dekor bannerı. Solda otomatik dönen fotoğraflar (hepsi "Tüm Ürünler"e
 veya admin'de girilen linke gider), sağda aynı yükseklikte iki ürün kartı: gösterilen
+
 fotoğrafta kullanılan ürünler sırayla değişir. Ürünler veritabanındaki gerçek kartlardır
 (components/product_card.html). Yönetim: Admin -> Hero banners.
 Stil: static/vendor/css/hero-showcase.css | Mantık: static/vendor/js/hero-showcase.js
@@ -39,6 +40,7 @@ Stil: static/vendor/css/hero-showcase.css | Mantık: static/vendor/js/hero-showc
       {% for b in banners %}{% with si=forloop.counter0 %}
         {% for product in b.hero_products %}
         <div class="hs-card{% if forloop.parentloop.first and forloop.counter <= 2 %} is-on{% endif %}" data-hs-card data-slide="{{ si }}">
+
           {% include "components/product_card.html" with product=product %}
         </div>
         {% endfor %}

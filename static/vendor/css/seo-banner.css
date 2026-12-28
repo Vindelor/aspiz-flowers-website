@@ -41,7 +41,7 @@
 .pg-title a:hover { color: var(--accent-gold-text); }
 .pg-desc { margin: 2px 0 0; font-size: .78rem; line-height: 1.55; color: var(--text-muted); }
 @media (min-width: 768px) { .pg { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1100px) { .pg { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1100px) { .pg { grid-template-columns: repeat(4, 1fr); } }git fetch vindelor
 
 /* --- Başlık + açılır metin (SEO güvenli) ---------------------------------
    Metin HTML'de durur; display:none / hidden KULLANILMAZ. Kapalıyken yalnızca satır

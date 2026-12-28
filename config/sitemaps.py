@@ -47,6 +47,7 @@ class StaticViewSitemap(CanonicalSitemap):
         if name == "blog:index":
             from apps.blog.models import BlogPost
             return BlogPost.objects.live().filter(noindex=False).values_list("updated_at", flat=True).order_by("-updated_at").first()
+
         return None
 
 

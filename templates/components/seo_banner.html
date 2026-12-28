@@ -1,5 +1,7 @@
+
 {% load home_seo_tags %}
 {# SEO giriş bölümü: H1 + giriş metni + H2 bölümleri. İçerik DB'den gelir: Admin -> "Ana sayfa SEO içeriği". Giriş paragrafı hep görünür; H2 bölümlerinin metni başlığın altında CSS ile gizlenir (hover/tıklama ile açılır, HTML'de durur: display:none YOK). Tek H1 kuralı: başka yerde <h1> kullanma. #}
+
 <section class="sb" aria-label="Toptan yapay çiçek rehberi">
   <div class="sb-in">
     <header class="sb-head">
@@ -7,11 +9,13 @@
       <p class="sb-lead">{{ seo.lead|seo_inline }}</p>
     </header>
     <div class="sb-grid">
+
       {% for sec in seo_sections %}
       <article class="sb-card acc" data-acc>
         <h2 class="sb-h2"><button type="button" class="acc-btn" data-acc-btn aria-expanded="false" aria-controls="sb-acc-{{ forloop.counter }}">{{ sec.heading }}</button></h2>
         <div class="acc-body" id="sb-acc-{{ forloop.counter }}"><div class="acc-inner">
         {{ sec.body|seo_paragraphs }}
+
       </div></div>
       </article>
       {% endfor %}

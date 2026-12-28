@@ -335,3 +335,4 @@ class HomeSeoGroup(models.Model):
     @property
     def keyword_list(self):
         return [k.strip().lower() for k in self.keywords.split(",") if k.strip()]
+

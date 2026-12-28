@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 
+
 from apps.products.models import Category
 
 from .models import HeroBanner, HomeSeoContent, HomeSeoGroup, HomeSeoSection, StoryCard
@@ -56,6 +57,7 @@ class HeroBannerAdmin(admin.ModelAdmin):
     @admin.display(description="Ürün sayısı")
     def product_count(self, obj):
         return obj.products.count()
+
 
 
 # ---------------------------------------------------------------------------
