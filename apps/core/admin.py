@@ -175,4 +175,3 @@ class HomeSeoContentAdmin(admin.ModelAdmin):
     @admin.display(description="Sayfa")
     def page_link(self, obj):
         return format_html('<a href="{}" target="_blank" rel="noopener">Ana sayfayı yeni sekmede aç</a>', reverse("core:home"))
-

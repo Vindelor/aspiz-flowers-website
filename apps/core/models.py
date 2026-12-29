@@ -169,7 +169,6 @@ class HeroBanner(models.Model):
         return self.link_url or reverse("products:list")
 
 
-
 class HomeSeoContent(models.Model):
     """
     Ana sayfadaki SEO metinleri (tek kayıt): sayfa başlığı/açıklaması, H1 + giriş, "Ticari Kullanıma Göre

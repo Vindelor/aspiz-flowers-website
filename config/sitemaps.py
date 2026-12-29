@@ -28,7 +28,7 @@ class StaticViewSitemap(CanonicalSitemap):
     """Ana sayfa, tüm ürünler, blog."""
     changefreq = "weekly"
 
-    _PRIORITY = {"core:home": 1.0, "products:list": 0.9}  # "blog:index": 0.6 (kapatıldı)
+    _PRIORITY = {"core:home": 1.0, "products:list": 0.9, "blog:index": 0.6}
 
     def items(self):
         return list(self._PRIORITY)
@@ -44,6 +44,10 @@ class StaticViewSitemap(CanonicalSitemap):
         if name == "core:home":
             from apps.core.models import HomeSeoContent
             return HomeSeoContent.objects.values_list("updated_at", flat=True).first()
+        if name == "blog:index":
+            from apps.blog.models import BlogPost
+            return BlogPost.objects.live().filter(noindex=False).values_list("updated_at", flat=True).order_by("-updated_at").first()
+
         return None
 
 
@@ -74,8 +78,25 @@ class ProductSitemap(CanonicalSitemap):
         return product.get_absolute_url()
 
 
+class BlogPostSitemap(CanonicalSitemap):
+    """Yayında olan ve noindex olmayan blog yazıları."""
+    changefreq = "monthly"
+    priority = 0.6
+
+    def items(self):
+        from apps.blog.models import BlogPost
+        return BlogPost.objects.live().filter(noindex=False, canonical_override="")
+
+    def lastmod(self, post):
+        return post.updated_at
+
+    def location(self, post):
+        return post.get_absolute_url()
+
+
 SITEMAPS = {
     "static": StaticViewSitemap,
     "categories": CategorySitemap,
     "products": ProductSitemap,
+    "blog": BlogPostSitemap,
 }

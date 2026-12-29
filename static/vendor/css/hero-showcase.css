@@ -59,4 +59,5 @@
 @media (prefers-reduced-motion: reduce) {
 
   .hs-slide, .hs-card, .hs-dot { transition: none; animation: none; }
+}
 

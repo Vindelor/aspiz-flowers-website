@@ -65,6 +65,8 @@
     root.addEventListener(e, function () { paused = false; show(cur); start(); }, { passive: true });
   });
   document.addEventListener('visibilitychange', function () { document.hidden ? stop() : (show(cur), start()); });
+
+
   showCard(); restartBar(); start();
 
 })();
