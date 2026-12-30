@@ -1,0 +1,10 @@
+{% load static %}
+{% if faqs %}
+<link rel="stylesheet" href="{% static 'vendor/css/faq-reviews.css' %}">
+<section class="fr" aria-labelledby="fr-faq-title">
+  <h2 id="fr-faq-title">Sık sorulan sorular</h2>
+  <div class="fr-scroll" data-faq-scroll tabindex="0" role="region" aria-labelledby="fr-faq-title">
+    {% for f in faqs %}<div class="fr-item"><h3>{{ forloop.counter }}. {{ f.question }}</h3><p>{{ f.answer|linebreaksbr }}</p></div>{% endfor %}
+  </div>
+</section>
+{% endif %}

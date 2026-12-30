@@ -8,7 +8,7 @@ from django.utils.safestring import mark_safe
 
 from apps.products.models import Category
 
-from .models import HeroBanner, HomeSeoContent, HomeSeoGroup, HomeSeoSection, StoryCard
+from .models import Faq, Review, HeroBanner, HomeSeoContent, HomeSeoGroup, HomeSeoSection, StoryCard
 from .seo_report import (
     H1_MAX, H1_MIN, META_MAX, META_MIN, OK, SECTION_MIN_WORDS, GROUP_MIN_WORDS, LEAD_MIN_WORDS,
     TITLE_MAX, TITLE_MIN, analyze,
@@ -54,7 +54,7 @@ class HeroBannerAdmin(admin.ModelAdmin):
             return "-"
         return format_html('<img src="{}" style="height:56px;width:100px;object-fit:cover;border-radius:6px;">', obj.image.url)
 
-    @admin.display(description="Ürün sayısı")
+    @admin.display(description='Product count')
     def product_count(self, obj):
         return obj.products.count()
 
@@ -121,12 +121,12 @@ class HomeSeoContentAdmin(admin.ModelAdmin):
     fieldsets = (
         ("SEO kontrol listesi", {
             "fields": ("seo_checklist", "page_link"),
-            "description": "Son kaydedilen içeriğe göre otomatik hesaplanır. Uyarılar kaydı engellemez, yol göstericidir.",
+            "description": 'Calculated from the last saved content. Warnings are guidance and do not block saving.',
         }),
-        ("Google sonuçları (title / meta)", {"fields": ("seo_title", "meta_description", "primary_keyword")}),
-        ("H1 ve giriş", {"fields": ("h1", "h1_accent", "lead")}),
-        ("Ürün grupları başlığı (H2)", {"fields": ("groups_h2", "groups_h2_accent", "groups_intro")}),
-        ("Kayıt bilgisi", {"fields": ("updated_at", "updated_by")}),
+        ('Google results (title / meta)', {"fields": ("seo_title", "meta_description", "primary_keyword")}),
+        ('H1 and intro', {"fields": ("h1", "h1_accent", "lead")}),
+        ('Product groups heading (H2)', {"fields": ("groups_h2", "groups_h2_accent", "groups_intro")}),
+        ('Record info', {"fields": ("updated_at", "updated_by")}),
     )
 
     class Media:
@@ -154,7 +154,7 @@ class HomeSeoContentAdmin(admin.ModelAdmin):
         for msg in warns:
             messages.warning(request, f"SEO uyarısı: {msg}")
         if not warns:
-            messages.success(request, "SEO kontrol listesindeki tüm kurallar sağlandı.")
+            messages.success(request, 'All SEO checklist rules are met.')
 
     # --- salt okunur alanlar ---
     @admin.display(description="Kontroller")
@@ -174,4 +174,18 @@ class HomeSeoContentAdmin(admin.ModelAdmin):
 
     @admin.display(description="Sayfa")
     def page_link(self, obj):
-        return format_html('<a href="{}" target="_blank" rel="noopener">Ana sayfayı yeni sekmede aç</a>', reverse("core:home"))
+        return format_html('<a href="{}" target="_blank" rel="noopener">Open home page in a new tab</a>', reverse("core:home"))
+
+
+@admin.register(Faq)
+class FaqAdmin(admin.ModelAdmin):
+    list_display = ("question", "order", "is_active")
+    list_editable = ("order", "is_active")
+
+
+# Yorumlar şimdilik kapalı; açmak için: @admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("user", "rating", "text", "is_approved", "updated_at")
+    list_editable = ("is_approved",)
+    list_filter = ("is_approved", "rating")
+    search_fields = ("text", "user__username", "user__first_name", "user__last_name")

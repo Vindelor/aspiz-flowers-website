@@ -40,14 +40,14 @@ class Category(models.Model):
     icon = models.ImageField(upload_to="categories/", blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
     seo_title = models.CharField(
-        "Sayfa başlığı (title)", max_length=70, blank=True,
-        help_text="Boşsa: Kategori adı | ASPIZ FLOWERS. İdeal 30-60 karakter.")
+        'Page title', max_length=70, blank=True,
+        help_text='If empty: Category name | ASPIZ FLOWERS. Ideal 30-60 characters.')
     meta_description = models.CharField(
-        "Meta açıklama", max_length=160, blank=True,
-        help_text="Google'da başlığın altında görünür. İdeal 120-160 karakter.")
+        'Meta description', max_length=160, blank=True,
+        help_text='Shown under the title in Google. Ideal 120-160 characters.')
     description = models.TextField(
-        "Kategori açıklaması", blank=True,
-        help_text="Kategori sayfasında ürünlerin altında görünür. Düz metin.")
+        'Category description', blank=True,
+        help_text='Shown below the products on the category page. Plain text.')
 
     class Meta:
         ordering = ["order", "name"]
@@ -81,8 +81,7 @@ class Product(models.Model):
     description = models.TextField(
         blank=True,
         help_text=(
-            "Ürün açıklaması. Boş satırla paragraf ayırın. '## Başlık' ile alt başlık (H2), "
-            "[bağlantı metni](/products/category/yesillikler/) ile iç link ekleyebilirsiniz."
+            "Product description. Separate paragraphs with a blank line. Use '## Heading' for a subheading (H2) and [link text](/products/...) for links."
         ),
     )
 
@@ -90,14 +89,14 @@ class Product(models.Model):
     seo_title = models.CharField(
         "SEO title", max_length=70, blank=True,
 
-        help_text="Sayfa başlığı (title etiketi). Boşsa: 'ürün adı | ASPIZ FLOWERS'. İdeal: 50-60 karakter.")
+        help_text="Page title tag. If empty: 'product name | ASPIZ FLOWERS'. Ideal: 50-60 characters.")
 
     meta_description = models.CharField(
         max_length=200, blank=True,
-        help_text="Google sonuçlarında görünen açıklama. İdeal: 120-160 karakter.")
+        help_text='Description shown in Google results. Ideal: 120-160 characters.')
     seo_h1 = models.CharField(
-        "H1 (sayfa başlığı)", max_length=200, blank=True,
-        help_text="Ürün sayfasındaki ana başlık. Boşsa ürün adı kullanılır.")
+        'H1 (page heading)', max_length=200, blank=True,
+        help_text='Main heading on the product page. Product name is used if empty.')
 
     badge = models.CharField(max_length=20, choices=Badge.choices, default=Badge.NONE)
     discount_percent = models.PositiveIntegerField(default=0)  # e.g. 15 -> "-%15" ribbon
@@ -252,7 +251,7 @@ class ProductImage(models.Model):
     image = models.ImageField(upload_to="products/%Y/%m/", validators=[validate_image_size])
     alt_text = models.CharField(
         "ALT metni", max_length=200, blank=True,
-        help_text="Görselin kısa açıklaması (SEO + erişilebilirlik). Boşsa ürün adı kullanılır.")
+        help_text='Short image description (SEO and accessibility). Product name is used if empty.')
     is_primary = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
 
@@ -351,9 +350,7 @@ class PriceTier(models.Model):
     price = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True,
         help_text=(
-            "Boş bırakılırsa bu kademe 'DM' (mesajla fiyat) olarak gösterilir — "
-            "örn. 400 adet ve üzeri için sabit fiyat yerine WhatsApp'tan fiyat alınır. "
-            "Sadece en yüksek adetli kademe boş bırakılabilir."
+            "If empty, this tier is shown as 'DM' (price by message)."
         ),
     )
 

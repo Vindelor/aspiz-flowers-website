@@ -152,7 +152,7 @@ class ContactPriceField(forms.DecimalField):
 class PriceTierAdminForm(forms.ModelForm):
     price = ContactPriceField(
         required=False,
-        help_text="Sayı girin, ya da sadece \"DM\" yazın (fiyat yerine WhatsApp'tan mesaj butonu gösterilir).",
+        help_text='Enter a number, or just "DM" (shows a WhatsApp message button instead of a price).',
     )
 
     class Meta:
@@ -210,7 +210,7 @@ class ProductAdmin(admin.ModelAdmin):
         (None, {"fields": ("category", "name", "slug", "sku", "description")}),
         ("SEO", {
             "fields": ("seo_title", "meta_description", "seo_h1"),
-            "description": "Google sonuçlarında ve sayfa başlığında görünen alanlar. Boş bırakılırsa otomatik değerler kullanılır.",
+            "description": 'Fields shown in Google results and the page title. Leave empty to use automatic values.',
         }),
         ("Badge & discount", {"fields": ("badge", "discount_percent")}),
         ("Stock", {"fields": ("stock_quantity", "low_stock_threshold")}),

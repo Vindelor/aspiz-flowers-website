@@ -84,7 +84,7 @@ class BlogPostForm(forms.ModelForm):
     def clean_slug(self):
         slug = self.cleaned_data.get("slug", "")
         if slug and BlogOldSlug.objects.filter(slug=slug).exclude(post=self.instance).exists():
-            raise ValidationError("Bu adres başka bir yazının eski adresi olarak yönlendirme için ayrılmış. Başka bir adres seçin.")
+            raise ValidationError("This URL is reserved as a redirect from another post's old address. Choose another.")
         return slug
 
 
@@ -149,7 +149,7 @@ class OldSlugInline(admin.TabularInline):
     can_delete = True
     fields = ("slug", "created_at")
     readonly_fields = ("slug", "created_at")
-    verbose_name_plural = "Eski adresler (bu adreslere gelenler otomatik 301 ile yeni adrese yönlenir)"
+    verbose_name_plural = 'Old URLs (visitors are 301-redirected to the new URL)'
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -168,15 +168,14 @@ class BlogPostAdmin(admin.ModelAdmin):
     fieldsets = (
         ("SEO kontrol listesi", {
             "fields": ("seo_checklist", "page_link"),
-            "description": "Son kaydedilen içeriğe göre hesaplanır. Uyarılar kaydı engellemez; engelleyen kurallar "
-                           "(etiket, alt metni, başlık sırası) formda hata olarak görünür. Sayfada her zaman TEK H1 vardır: yazının başlığı.",
+            "description": 'Calculated from the last saved content. Warnings do not block saving; blocking rules (tags, alt text, heading order) are checked on save.',
         }),
-        ("Başlık (H1) ve adres", {"fields": ("eyebrow", "title", "title_accent", "slug", "primary_keyword")}),
-        ("Google sonuçları", {"fields": ("seo_title", "meta_description")}),
-        ("Özet ve kapak", {"fields": ("excerpt", "cover_image", "cover_alt")}),
-        ("Yayın", {"fields": ("status", "published_at", "author_name", "noindex", "canonical_override")}),
-        ("İlgili ürünler (iç bağlantı)", {"fields": ("related_products",)}),
-        ("Kayıt bilgisi", {"fields": ("updated_at", "updated_by")}),
+        ('Title (H1) and URL', {"fields": ("eyebrow", "title", "title_accent", "slug", "primary_keyword")}),
+        ('Google results', {"fields": ("seo_title", "meta_description")}),
+        ('Summary and cover', {"fields": ("excerpt", "cover_image", "cover_alt")}),
+        ('Publishing', {"fields": ("status", "published_at", "author_name", "noindex", "canonical_override")}),
+        ('Related products (internal links)', {"fields": ("related_products",)}),
+        ('Record info', {"fields": ("updated_at", "updated_by")}),
     )
 
     class Media:
@@ -186,10 +185,10 @@ class BlogPostAdmin(admin.ModelAdmin):
     @admin.display(description="Durum", ordering="status")
     def status_label(self, obj):
         if obj.status == BlogPost.PUBLISHED and not obj.is_live:
-            return "Zamanlanmış"
+            return 'Scheduled'
         return obj.get_status_display().split(" (")[0]
 
-    @admin.display(description="SEO uyarı")
+    @admin.display(description='SEO warning')
     def seo_warnings(self, obj):
         n = sum(1 for lvl, _ in analyze_post(obj) if lvl != _OK)
         color = "#1a7f4b" if n == 0 else "#b45309"
@@ -197,20 +196,20 @@ class BlogPostAdmin(admin.ModelAdmin):
 
     @admin.display(description="Sayfa")
     def open_page(self, obj):
-        return format_html('<a href="{}" target="_blank" rel="noopener">Aç</a>', obj.get_absolute_url())
+        return format_html('<a href="{}" target="_blank" rel="noopener">Open</a>', obj.get_absolute_url())
 
     # --- form alanları ---
     @admin.display(description="Kontroller")
     def seo_checklist(self, obj):
         if not obj or not obj.pk:
-            return "Yazıyı ilk kez kaydettikten sonra kontrol listesi burada görünür."
+            return 'The checklist appears after you first save the post.'
         return _checklist_html(analyze_post(obj))
 
     @admin.display(description="Sayfa")
     def page_link(self, obj):
         if not obj or not obj.pk:
             return "-"
-        label = "Yazıyı yeni sekmede aç" if obj.is_live else "Taslak önizlemesini aç (sadece siz görürsünüz)"
+        label = 'Open post in a new tab' if obj.is_live else 'Open draft preview (only you can see it)'
         return format_html('<a href="{}" target="_blank" rel="noopener">{}</a>', obj.get_absolute_url(), label)
 
     # --- kayıt ---
@@ -228,4 +227,4 @@ class BlogPostAdmin(admin.ModelAdmin):
         for m in warns:
             messages.warning(request, f"SEO uyarısı: {m}")
         if not warns:
-            messages.success(request, "SEO kontrol listesindeki tüm kurallar sağlandı.")
+            messages.success(request, 'All SEO checklist rules are met.')
