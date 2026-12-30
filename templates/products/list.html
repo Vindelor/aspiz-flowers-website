@@ -1,12 +1,14 @@
 
 {% extends "base.html" %}
 {% load static %}
-{% block title %}{% if category %}{{ category.name }}{% else %}Tüm Ürünler{% endif %} - Çiçek Deposu{% endblock %}
+{% block title %}{% if page_heading %}{{ page_heading }} | ASPIZ FLOWERS{% elif category.seo_title %}{{ category.seo_title }}{% elif category %}{{ category.name }} | ASPIZ FLOWERS{% else %}Tüm Ürünler | ASPIZ FLOWERS{% endif %}{% endblock %}
+{% block meta_description %}{% if page_description %}<meta name="description" content="{{ page_description }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
   {% include "components/category_bar.html" with categories=categories %}
 
   <h1 class="font-serif text-xl text-wine-900 dark:text-[#f5f3ef] mb-4">
-    {% if category %}{{ category.name }}
+    {% if page_heading %}{{ page_heading }}
+    {% elif category %}{{ category.name }}
     {% elif query %}"{{ query }}" için sonuçlar
     {% elif active_filter == "new" %}Yeni Ürünler
     {% elif active_filter == "deal" %}Fırsat Ürünleri
@@ -30,6 +32,11 @@
               class="text-sm font-medium text-wine-700 dark:text-[#f5f3ef] border border-cream-200 dark:border-white/10 rounded-pill px-8 py-2.5 hover:bg-cream-100 dark:hover:bg-white/5 transition">
         Daha Fazla Göster
       </button>
+    </div>
+  {% endif %}
+  {% if category.description and page_obj.number == 1 %}
+    <div class="mt-10 max-w-3xl text-sm leading-relaxed text-wine-700 dark:text-[#a39c8f] space-y-3">
+      {{ category.description|linebreaks }}
     </div>
   {% endif %}
 {% endblock %}

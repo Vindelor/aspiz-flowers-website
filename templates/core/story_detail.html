@@ -14,7 +14,7 @@
 {% endblock %}
 {% block content %}
   <div class="story-detail">
-    <img class="story-detail-img" src="{{ card.image.url }}" alt="{{ card.admin_label|default:'Aspiz Flowers' }}">
+    <img class="story-detail-img" src="{{ card.image.url }}" alt="{% if card.admin_label %}{{ card.admin_label }}{% elif card.category %}{{ card.category.name }} - ASPIZ FLOWERS{% else %}ASPIZ FLOWERS{% endif %}">
     <a class="hero-btn hero-btn-filled story-detail-btn" href="{{ card.whatsapp_link }}" target="_blank" rel="noopener noreferrer">
       <i class="fa-brands fa-whatsapp"></i> WhatsApp'tan bilgi al
     </a>

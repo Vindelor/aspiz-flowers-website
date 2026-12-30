@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
+from apps.products.flowers import FLOWERS, flower_ids
 from apps.products.models import Category, Product
 
 
@@ -28,7 +29,8 @@ class StaticViewSitemap(CanonicalSitemap):
     """Ana sayfa, tüm ürünler, blog."""
     changefreq = "weekly"
 
-    _PRIORITY = {"core:home": 1.0, "products:list": 0.9, "blog:index": 0.6}
+    _PRIORITY = {"core:home": 1.0, "products:list": 0.9, "products:new_season": 0.8, "blog:index": 0.6}
+
 
     def items(self):
         return list(self._PRIORITY)
@@ -60,6 +62,17 @@ class CategorySitemap(CanonicalSitemap):
 
     def location(self, category):
         return reverse("products:by_category", args=[category.slug])
+
+
+class FlowerSitemap(CanonicalSitemap):
+    changefreq = "weekly"
+    priority = 0.8
+
+    def items(self):
+        return [kind for kind in FLOWERS if flower_ids(kind)]
+
+    def location(self, kind):
+        return reverse("products:flower", args=[kind])
 
 
 class ProductSitemap(CanonicalSitemap):
@@ -97,6 +110,7 @@ class BlogPostSitemap(CanonicalSitemap):
 SITEMAPS = {
     "static": StaticViewSitemap,
     "categories": CategorySitemap,
+    "flowers": FlowerSitemap,
     "products": ProductSitemap,
     "blog": BlogPostSitemap,
 }

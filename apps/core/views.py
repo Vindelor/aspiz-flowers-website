@@ -41,7 +41,7 @@ def build_product_groups(seo, categories):
 
 def home(request):
     categories = Category.objects.all()
-    active_products = Product.objects.filter(is_active=True).select_related("category")
+    active_products = Product.objects.filter(is_active=True).select_related("category").prefetch_related("images", "price_tiers")
 
     # Ordered list of the home page sections that actually have products, so
     # the template can drop the promo banner between the 3rd and 4th section

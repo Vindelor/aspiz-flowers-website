@@ -20,7 +20,7 @@
               <span class="logo-wordmark-sub">FLOWERS</span>
             </span>
           </div>
-          <h2>Tekrar Hoşgeldiniz</h2>
+          <div class="modal-title">Tekrar Hoşgeldiniz</div>
           <p class="brand-panel-desc">
             Sipariş geçmişinizi görüntülemek, favori ürünlerinize hızlıca
             ulaşmak ve size özel fiyatları görmek için hesabınıza giriş
@@ -46,7 +46,7 @@
 
         <div class="auth-panel active" data-auth-panel="login" id="authPanelLogin"
           role="tabpanel" aria-labelledby="authTabLogin">
-          <h2 id="authModalTitle">Hoş Geldiniz</h2>
+          <div id="authModalTitle" class="modal-title">Hoş Geldiniz</div>
           <p>Telefon numaranızla giriş kodu alın, şifreye gerek yok.</p>
 
           <form method="post" action="{% url 'accounts:login' %}" data-auth-form>
@@ -92,19 +92,19 @@
               <i class="fa-solid fa-arrow-right"></i>
             </button>
             <div class="register-link">
-              <a href="#" data-otp-back>Numarayı değiştir veya kodu yeniden iste</a>
+              <a href="{% url 'accounts:login' %}" data-otp-back>Numarayı değiştir veya kodu yeniden iste</a>
             </div>
           </form>
 
           <div class="register-link">
             Henüz bir hesabınız yok mu?
-            <a href="#" data-switch-to-register>Hemen Kaydolun</a>
+            <a href="{% url 'accounts:register' %}" data-switch-to-register>Hemen Kaydolun</a>
           </div>
         </div>
 
         <div class="auth-panel" data-auth-panel="register" id="authPanelRegister"
           role="tabpanel" aria-labelledby="authTabRegister" hidden>
-          <h2>Hemen Kaydolun</h2>
+          <div class="modal-title">Hemen Kaydolun</div>
           <p>Yeni hesap oluşturarak alışverişe başlayın.</p>
 
           <form method="post" action="{% url 'accounts:register' %}" data-auth-form>
@@ -166,13 +166,13 @@
               <i class="fa-solid fa-arrow-right"></i>
             </button>
             <div class="register-link">
-              <a href="#" data-otp-back>Numarayı değiştir veya kodu yeniden iste</a>
+              <a href="{% url 'accounts:login' %}" data-otp-back>Numarayı değiştir veya kodu yeniden iste</a>
             </div>
           </form>
 
           <div class="register-link">
             Zaten bir hesabınız var mı?
-            <a href="#" data-switch-to-login>Giriş Yapın</a>
+            <a href="{% url 'accounts:login' %}" data-switch-to-login>Giriş Yapın</a>
           </div>
         </div>
       </div>

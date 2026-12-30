@@ -14,7 +14,7 @@ Stil: static/vendor/css/hero-showcase.css | Mantık: static/vendor/js/hero-showc
       <a class="hs-slide{% if forloop.first %} is-on{% endif %}" href="{{ b.url }}" data-hs-slide
          {% if not forloop.first %}tabindex="-1" aria-hidden="true"{% endif %}>
         <img src="{{ b.image.url }}" alt="{{ b.title }}" width="1600" height="900"
-             {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+             loading="lazy" decoding="async">
         <span class="hs-cap">
           <strong>{{ b.title }}</strong>
           {% if b.subtitle %}<span>{{ b.subtitle }}</span>{% endif %}

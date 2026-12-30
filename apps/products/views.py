@@ -4,7 +4,7 @@ from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import F
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from .models import Category, Product
@@ -18,7 +18,15 @@ def pinned_first(field):
     return F(field).asc(nulls_last=True)
 
 
-def product_list(request):
+def product_list(request, season=False):
+    """season=True: /products/yeni-sezon/ (Yeni Sezon rozetinin kendi adresi)."""
+    if not season and request.GET.get("badge") == Product.Badge.NEW_SEASON:
+        # eski ?badge=new adresi yeni adrese kalıcı yönlenir
+        params = request.GET.copy()
+        del params["badge"]
+        url = reverse("products:new_season")
+        return redirect(f"{url}?{params.urlencode()}" if params else url, permanent=True)
+
     products = Product.objects.filter(is_active=True).select_related("category")
     active_filter = request.GET.get("filter")
 
@@ -32,7 +40,7 @@ def product_list(request):
         active_filter = ""
 
     # Ana sayfadaki rozet bölümlerinin "Tümünü Gör" linki (?badge=editor vb.)
-    badge_filter = request.GET.get("badge") or ""
+    badge_filter = Product.Badge.NEW_SEASON.value if season else request.GET.get("badge") or ""
     badge_filter_label = ""
     if badge_filter and badge_filter in Product.Badge.values and badge_filter != Product.Badge.NONE:
         products = products.filter(badge=badge_filter).order_by(pinned_first("badge_order"), "-created_at")
@@ -61,6 +69,18 @@ def product_list(request):
         "badge_filter": badge_filter,
         "badge_filter_label": badge_filter_label,
     }
+    if season:
+        canonical = settings.SITE_BASE_URL.rstrip("/") + reverse("products:new_season")
+        if page_obj.number > 1:
+            canonical += f"?page={page_obj.number}"
+        context.update({
+            "badge_filter": "",  # "Daha Fazla" linki bu adreste kalır, ?badge= eklenmez
+            "page_heading": "Yeni Sezon Toptan Yapay Çiçek",
+            "page_description": (
+                "ASPIZ FLOWERS yeni sezon yapay çiçek ve yapay bitki modelleri. "
+                "İşletmeler için toplu alım seçeneklerini inceleyin, teklif alın."),
+            "canonical_url": canonical,
+        })
     return render(request, "products/list.html", context)
 
 
@@ -121,6 +141,9 @@ def category_detail(request, slug):
         "categories": Category.objects.all(),
         "active_category": slug,
         "active_filter": active_filter,
+        "page_description": category.meta_description or (
+            f"{category.name} modelleri ASPIZ FLOWERS'ta. "
+            "İşletmeler için toplu alım seçeneklerini inceleyin, teklif alın."),
     }
     return render(request, "products/list.html", context)
 
