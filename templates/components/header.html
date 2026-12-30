@@ -86,7 +86,7 @@
     <nav class="badge-bar" aria-label="{% trans 'Koleksiyonlar' %}">
       <div class="container badge-bar-track">
         <a class="badge-bar-link{% if request.GET.badge == 'editor' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=editor">{% trans "Editörün Seçimi" %}</a>
-        <a class="badge-bar-link{% if request.GET.badge == 'new' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=new">{% trans "Yeni Sezon" %}</a>
+        <a class="badge-bar-link{% if request.resolver_match.url_name == 'new_season' %} is-active{% endif %}" href="{% url 'products:new_season' %}">{% trans "Yeni Sezon" %}</a>
         <a class="badge-bar-link{% if request.GET.badge == 'deal' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=deal">{% trans "Fırsat" %}</a>
         <a class="badge-bar-link{% if request.GET.badge == 'popular' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=popular">{% trans "Popüler" %}</a>
         <a class="badge-bar-link{% if request.GET.badge == 'special' %} is-active{% endif %}" href="{% url 'products:list' %}?badge=special">{% trans "Özel Seri" %}</a>
@@ -139,7 +139,7 @@
       </form>
 
       <div class="sidebar-section">
-        <h3 class="section-title">{% trans "KURUMSAL" %}</h3>
+        <div class="section-title">{% trans "KURUMSAL" %}</div>
         <ul class="sidebar-links">
           <li><a href="{% url 'core:home' %}">{% trans "Anasayfa" %}</a></li>
           <li><a href="{% url 'products:list' %}">{% trans "Tüm Ürünler" %}</a></li>
@@ -163,7 +163,7 @@
       </div>
 
       <div class="sidebar-section">
-        <h3 class="section-title">{% trans "KATEGORİLER" %}</h3>
+        <div class="section-title">{% trans "KATEGORİLER" %}</div>
         <ul class="sidebar-links">
           {% for cat in nav_categories %}
           <li><a href="{% url 'products:by_category' cat.slug %}">{{ cat.name }}</a></li>
@@ -172,7 +172,7 @@
       </div>
 
       <div class="sidebar-section">
-        <h3 class="section-title">{% trans "İLETİŞİM" %}</h3>
+        <div class="section-title">{% trans "İLETİŞİM" %}</div>
         <div class="contact-list">
           <div class="contact-item">
             <div class="icon-box"><i class="fa-solid fa-location-dot"></i></div>

@@ -39,6 +39,15 @@ class Category(models.Model):
     slug = models.SlugField(unique=True, blank=True)
     icon = models.ImageField(upload_to="categories/", blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
+    seo_title = models.CharField(
+        "Sayfa başlığı (title)", max_length=70, blank=True,
+        help_text="Boşsa: Kategori adı | ASPIZ FLOWERS. İdeal 30-60 karakter.")
+    meta_description = models.CharField(
+        "Meta açıklama", max_length=160, blank=True,
+        help_text="Google'da başlığın altında görünür. İdeal 120-160 karakter.")
+    description = models.TextField(
+        "Kategori açıklaması", blank=True,
+        help_text="Kategori sayfasında ürünlerin altında görünür. Düz metin.")
 
     class Meta:
         ordering = ["order", "name"]
@@ -176,6 +185,10 @@ class Product(models.Model):
                 return image
         return images[0] if images else None
 
+    def _sorted_tiers(self):
+        # .all() reuses prefetch_related("price_tiers"); .filter()/.order_by() would query again
+        return sorted(self.price_tiers.all(), key=lambda t: t.min_quantity)
+
     @property
     def price_range(self):
         """
@@ -184,7 +197,7 @@ class Product(models.Model):
         has no numeric value to range against. See has_contact_tier /
         contact_tier for surfacing that tier separately in templates.
         """
-        tiers = [t for t in self.price_tiers.order_by("min_quantity") if t.price is not None]
+        tiers = [t for t in self._sorted_tiers() if t.price is not None]
         if not tiers:
             return None
         return {"min": tiers[-1].price, "max": tiers[0].price}
@@ -194,7 +207,7 @@ class Product(models.Model):
         """The single 'DM for price' tier, if this product has one (see
         PriceTier.clean: at most one such tier is allowed, and it must be
         the highest-quantity tier)."""
-        return self.price_tiers.filter(price__isnull=True).order_by("min_quantity").first()
+        return next((t for t in self._sorted_tiers() if t.price is None), None)
 
     @property
     def has_contact_tier(self):
@@ -205,7 +218,7 @@ class Product(models.Model):
         """The highest-quantity tier that still has a real price — used as
         the default quantity-box highlight/selection, since the contact-only
         ('DM') tier (if any) isn't something the qty input can default to."""
-        tiers = [t for t in self.price_tiers.order_by("min_quantity") if t.price is not None]
+        tiers = [t for t in self._sorted_tiers() if t.price is not None]
         return tiers[-1] if tiers else None
 
     @property

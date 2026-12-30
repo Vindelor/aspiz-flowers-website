@@ -15,7 +15,7 @@
       </div>
 
       <div class="footer-col">
-        <h3 class="footer-col-title">Kurumsal</h3>
+        <div class="footer-col-title">Kurumsal</div>
         <ul class="footer-links">
           <li><a href="{% url 'core:home' %}">Anasayfa</a></li>
           <li><a href="{% url 'products:list' %}">Tüm Ürünler</a></li>
@@ -29,7 +29,7 @@
       </div>
 
       <div class="footer-col">
-        <h3 class="footer-col-title">Kategoriler</h3>
+        <div class="footer-col-title">Kategoriler</div>
         <ul class="footer-links">
           {% for cat in nav_categories %}
             <li><a href="{% url 'products:by_category' cat.slug %}">{{ cat.name }}</a></li>
@@ -38,7 +38,7 @@
       </div>
 
       <div class="footer-col">
-        <h3 class="footer-col-title">İletişim</h3>
+        <div class="footer-col-title">İletişim</div>
         <ul class="footer-contact">
           <li>
             <span class="footer-icon-box"><i class="fa-solid fa-location-dot"></i></span>

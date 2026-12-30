@@ -6,8 +6,8 @@
 
        aria-label="{% if card.category %}{{ card.category.name }} - {% endif %}WhatsApp'tan sor">
       <span class="story-media">
-        <img class="story-img" src="{{ card.image.url }}" alt="{{ card.admin_label|default:'Aspiz Flowers' }}"
-             width="180" height="280" loading="lazy" decoding="async">
+        <img class="story-img" src="{{ card.image.url }}" alt="{% if card.admin_label %}{{ card.admin_label }}{% elif card.category %}{{ card.category.name }} - ASPIZ FLOWERS{% else %}ASPIZ FLOWERS{% endif %}"
+             width="180" height="280" {% if forloop.counter <= 3 %}loading="eager"{% else %}loading="lazy"{% endif %}{% if forloop.first %} fetchpriority="high"{% endif %} decoding="async">
         <span class="story-avatar">
           {# circle = the category's icon (picked in the admin); falls back to the card's own circle image #}
           {% if card.category and card.category.icon %}

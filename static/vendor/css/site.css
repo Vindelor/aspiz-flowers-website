@@ -944,7 +944,7 @@ html.dark-mode .login-modal-panel {
   color: var(--accent-gold-text, var(--accent-gold));
 }
 
-.brand-panel-center h2 {
+.brand-panel-center .modal-title {
   font-family: 'Bodoni Moda', 'Cormorant Garamond', serif;
   font-style: italic;
   font-size: 1.8rem;
@@ -1022,7 +1022,7 @@ html.dark-mode .login-modal-panel {
     color: var(--accent-gold);
   }
 
-  .brand-panel-center h2 {
+  .brand-panel-center .modal-title {
     color: #ffffff;
     font-size: 2rem;
   }
@@ -1087,7 +1087,7 @@ html.dark-mode .auth-tab.active {
   display: none;
 }
 
-.auth-panel h2 {
+.auth-panel .modal-title {
   font-family: 'Bodoni Moda', 'Cormorant Garamond', serif;
   font-style: italic;
   font-size: 1.9rem;
@@ -1450,7 +1450,7 @@ html.dark-mode .register-link {
     width: 26px;
     height: 26px;
   }
-  .brand-panel-center h2 {
+  .brand-panel-center .modal-title {
     font-size: 1.35rem;
   }
   .brand-panel-desc {
@@ -1472,7 +1472,7 @@ html.dark-mode .register-link {
     padding: 0.5rem 0.75rem;
     font-size: 0.75rem;
   }
-  .auth-panel h2 {
+  .auth-panel .modal-title {
     font-size: 1.4rem;
   }
   .auth-panel > p {
@@ -1531,7 +1531,7 @@ html.dark-mode .register-link {
   border-bottom: 1px solid var(--border-color);
 }
 
-.cart-modal-header h2 {
+.cart-modal-header .modal-title {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1542,7 +1542,7 @@ html.dark-mode .register-link {
   color: var(--text-main);
 }
 
-.cart-modal-header h2 i {
+.cart-modal-header .modal-title i {
   color: var(--accent-gold);
   font-size: 1.1rem;
 }

@@ -4,7 +4,7 @@ Bunlar sitenin o günkü canlı metinleridir. Sonraki değişiklikler Admin -> "
 bu dosyayı düzenlemek canlı siteyi DEĞİŞTİRMEZ.
 """
 
-DEFAULT_CONTENT = {'seo_title': 'toptan yapay çiçek | ASPIZ FLOWERS',
+DEFAULT_CONTENT = {'seo_title': 'Toptan Yapay Çiçek ve Yapay Çiçek Alımı | ASPIZ FLOWERS',
  'meta_description': 'ASPIZ FLOWERS, işletmeler için toptan yapay çiçek ve toptan yapay bitki tedariki '
                      'sunar. Geniş ürün çeşitlerini inceleyin, toplu alım ihtiyaçlarınız için teklif alın.',
  'primary_keyword': 'toptan yapay çiçek',

@@ -34,6 +34,10 @@ def resolve_group_url(group, categories):
     for cat in categories:
         if any(kw in cat.name.lower() for kw in kws):
             return reverse("products:by_category", args=[cat.slug]), True
+    from apps.products.flowers import classify
+    kind = classify(group.title)
+    if kind:
+        return reverse("products:flower", args=[kind]), True
     return reverse("products:list"), False
 
 
