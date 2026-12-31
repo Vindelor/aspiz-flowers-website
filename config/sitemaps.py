@@ -31,7 +31,6 @@ class StaticViewSitemap(CanonicalSitemap):
 
     _PRIORITY = {"core:home": 1.0, "products:list": 0.9, "products:new_season": 0.8, "blog:index": 0.6}
 
-
     def items(self):
         return list(self._PRIORITY)
 

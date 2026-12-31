@@ -230,12 +230,12 @@ class UserAdmin(PhoneSearchMixin, BaseUserAdmin):
             return False
         return phonenumbers.is_valid_number(parsed) and phonenumbers.region_code_for_number(parsed) == "TR"
 
-    @admin.action(description="Seçili kullanıcıları aktif et")
+    @admin.action(description='Activate selected users')
     def activate_users(self, request, queryset):
         updated = queryset.update(is_active=True)
         self.message_user(request, f"{updated} kullanıcı aktif edildi.", messages.SUCCESS)
 
-    @admin.action(description="Seçili kullanıcıları pasif et")
+    @admin.action(description='Deactivate selected users')
     def deactivate_users(self, request, queryset):
         # Never let an admin lock themselves out by accident.
         updated = queryset.exclude(pk=request.user.pk).update(is_active=False)

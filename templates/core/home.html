@@ -35,8 +35,13 @@
   {% include "components/blog_content.html" %}
 
 {% endblock %}
+{% block pre_footer %}
+  {% include "components/faq_reviews.html" %}
+  {{ block.super }}
+{% endblock %}
 {% block extra_js %}
   <script src="{% static 'vendor/js/hero-showcase.js' %}" defer></script>
+  <script src="{% static 'vendor/js/reviews.js' %}" defer></script>
 
   <script src="{% static 'vendor/js/story-viewer.js' %}" defer></script>
 

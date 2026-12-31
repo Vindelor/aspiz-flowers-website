@@ -1,3 +1,10 @@
+from django import forms
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect
+from django.views.decorators.http import require_POST
+
+from .models import Faq, Review
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -39,6 +46,12 @@ def build_product_groups(seo, categories):
     return groups
 
 
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["rating", "text"]
+
+
 def home(request):
     categories = Category.objects.all()
     active_products = Product.objects.filter(is_active=True).select_related("category").prefetch_related("images", "price_tiers")
@@ -62,6 +75,9 @@ def home(request):
     seo = HomeSeoContent.load()
     context = {
         "seo": seo,
+        "faqs": Faq.objects.filter(is_active=True),
+        "reviews": Review.objects.filter(is_approved=True).select_related("user")[:20],
+        "my_review": Review.objects.filter(user=request.user).first() if request.user.is_authenticated else None,
         "seo_sections": [sec for sec in seo.sections.all() if sec.is_active],
 
         "story_cards": StoryCard.objects.filter(is_active=True).select_related("category")[:20],
@@ -83,3 +99,18 @@ def story_detail(request, pk):
     """Page of a single story card; its link is what goes into the WhatsApp message."""
     card = get_object_or_404(StoryCard, pk=pk, is_active=True)
     return render(request, "core/story_detail.html", {"card": card})
+
+
+@require_POST
+@login_required
+def submit_review(request):
+    form = ReviewForm(request.POST, instance=Review.objects.filter(user=request.user).first())
+    if form.is_valid():
+        review = form.save(commit=False)
+        review.user = request.user
+        review.is_approved = False  # her değişiklik yeniden onaya düşer
+        review.save()
+        messages.success(request, "Teşekkürler! Yorumunuz onaylandıktan sonra yayınlanacak.")
+    else:
+        messages.error(request, "Yorum kaydedilemedi. En fazla 500 karakter yazın ve puan seçin.")
+    return redirect(reverse("core:home") + "#yorumlar")

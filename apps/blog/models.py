@@ -24,48 +24,49 @@ class BlogSettings(models.Model):
     """/blog/ liste sayfasının SEO alanları (tek kayıt): title, meta, H1, giriş metni."""
 
     seo_title = models.CharField(
-        "Sayfa başlığı (title)", max_length=120, validators=[validate_plain],
+
+        'Page title', max_length=120, validators=[validate_plain],
         default="Toptan Yapay Çiçek Blog: Rehberler ve İpuçları | ASPIZ FLOWERS",
-        help_text="Google sonuçlarında görünen başlık. İdeal: 30-60 karakter, ana anahtar kelimeyi içersin.",
+        help_text='Title shown in Google results. Ideal: 30-60 characters, including the main keyword.',
     )
     meta_description = models.CharField(
-        "Meta açıklama", max_length=320, validators=[validate_plain],
+        'Meta description', max_length=320, validators=[validate_plain],
         default="Toptan yapay çiçek ve yapay bitki alımı, ürün seçimi, bakım ve dekorasyon üzerine ASPIZ FLOWERS rehberleri ve blog yazıları.",
-        help_text="İdeal: 120-160 karakter.",
+        help_text='Ideal: 120-160 characters.',
     )
     primary_keyword = models.CharField(
-        "Ana anahtar kelime", max_length=100, default="toptan yapay çiçek", validators=[validate_plain],
-        help_text="Sadece SEO kontrol listesi içindir, sayfada görünmez.",
+        'Main keyword', max_length=100, default="toptan yapay çiçek", validators=[validate_plain],
+        help_text='Only for the SEO checklist, not shown on the page.',
     )
     eyebrow = models.CharField(
-        "Üst etiket", max_length=40, blank=True, default="TOPTAN REHBER", validators=[validate_plain],
-        help_text="H1’in üstündeki küçük, harf aralıklı yazı (ör. TOPTAN REHBER). Boş bırakılabilir; başlık sayılmaz.",
+        'Eyebrow label', max_length=40, blank=True, default="TOPTAN REHBER", validators=[validate_plain],
+        help_text='Small spaced text above the H1. Optional; not counted as a heading.',
     )
     h1 = models.CharField(
-        "H1 başlığı", max_length=200, validators=[validate_plain],
+        'H1 heading', max_length=200, validators=[validate_plain],
         default="Toptan Yapay Çiçek Rehberleri ve Blog",
-        help_text="Blog liste sayfasındaki TEK H1. İdeal: 20-70 karakter.",
+        help_text='The only H1 on the blog list page. Ideal: 20-70 characters.',
     )
     h1_accent = models.CharField(
-        "H1 vurgulu kısım", max_length=100, blank=True, default="Yapay Çiçek", validators=[validate_plain],
-        help_text="H1 içinde altın renkli italik görünecek kısım; H1’de aynen geçmelidir. Boş bırakılabilir.",
+        'H1 highlighted part', max_length=100, blank=True, default="Yapay Çiçek", validators=[validate_plain],
+        help_text='Part shown in gold italics inside the H1; must appear in the H1 exactly. Optional.',
     )
     intro = models.TextField(
-        "Giriş metni (H1 altı)", validators=[validate_seo_text],
+        'Intro text (below H1)', validators=[validate_seo_text],
         default=("ASPIZ FLOWERS blogunda toptan yapay çiçek ve yapay bitki alımı, ürün seçimi, bakım ve dekorasyon "
                  "konularında işletmelere yönelik rehberler yayınlıyoruz. Çiçekçiler, dekorasyon firmaları ve "
                  "mağazalar için hazırlanan bu yazılar, ürün gruplarını daha bilinçli değerlendirmenize yardımcı olur."),
-        help_text="Liste sayfasının üstündeki kısa paragraf (40+ kelime önerilir). Etiketler: "
-                  "&lt;strong&gt; &lt;em&gt; &lt;mark&gt; &lt;a href&gt; &lt;br&gt;.",
+        help_text='Short paragraph at the top of the list page (40+ words recommended). Tags: &lt;strong&gt; &lt;em&gt; &lt;mark&gt;',
     )
-    updated_at = models.DateTimeField("Son güncelleme", auto_now=True)
+    updated_at = models.DateTimeField('Last updated', auto_now=True)
 
     class Meta:
-        verbose_name = "Blog sayfası SEO ayarları"
-        verbose_name_plural = "Blog sayfası SEO ayarları"
+        verbose_name = 'Blog page SEO settings'
+        verbose_name_plural = 'Blog page SEO settings'
 
     def __str__(self):
-        return "Blog sayfası SEO ayarları"
+        return 'Blog page SEO settings'
+
 
     def save(self, *args, **kwargs):
         self.pk = 1
@@ -73,7 +74,8 @@ class BlogSettings(models.Model):
 
     def clean(self):
         if self.h1_accent and self.h1_accent not in self.h1:
-            raise ValidationError({"h1_accent": "Vurgulu kısım H1 içinde aynen geçmelidir."})
+
+            raise ValidationError({"h1_accent": 'The highlighted part must appear in the H1 exactly.'})
 
     @property
     def h1_parts(self):
@@ -92,72 +94,77 @@ class BlogPostQuerySet(models.QuerySet):
 
 class BlogPost(models.Model):
     DRAFT, PUBLISHED = "draft", "published"
-    STATUS_CHOICES = [(DRAFT, "Taslak (sitede görünmez)"), (PUBLISHED, "Yayında")]
+
+    STATUS_CHOICES = [(DRAFT, 'Draft (not visible on site)'), (PUBLISHED, 'Published')]
 
     title = models.CharField(
-        "H1 başlığı", max_length=120, validators=[validate_plain],
-        help_text="Yazının TEK H1 başlığı (sayfada başka H1 olmaz). İdeal: 30-70 karakter, ana anahtar kelime başa yakın olsun.",
+        'H1 heading', max_length=120, validators=[validate_plain],
+        help_text="The post's only H1. Ideal: 30-70 characters, main keyword near the start.",
     )
     title_accent = models.CharField(
-        "H1 vurgulu kısım", max_length=100, blank=True, validators=[validate_plain],
-        help_text="H1 içinde altın renkli italik görünecek kısım (ör. Yapay Gül); başlıkta aynen geçmelidir. Boş bırakılabilir.",
+        'H1 highlighted part', max_length=100, blank=True, validators=[validate_plain],
+        help_text='Part shown in gold italics inside the H1; must appear in the title exactly. Optional.',
     )
     eyebrow = models.CharField(
-        "Üst etiket", max_length=40, blank=True, default="TOPTAN REHBER", validators=[validate_plain],
-        help_text="H1’in üstündeki küçük, harf aralıklı yazı (ör. TOPTAN REHBER). Boş bırakılabilir; başlık sayılmaz.",
+        'Eyebrow label', max_length=40, blank=True, default="TOPTAN REHBER", validators=[validate_plain],
+        help_text='Small spaced text above the H1. Optional; not counted as a heading.',
     )
     slug = models.SlugField(
         "URL (slug)", max_length=80, unique=True, blank=True, allow_unicode=False,
-        help_text="Adres: /blog/<slug>/. Boş bırakılırsa başlıktan üretilir. Kısa, küçük harf, tire ile, ana kelimeyi içersin. "
-                  "Yayından sonra değiştirirseniz eski adres otomatik 301 ile yeniye yönlenir.",
+        help_text='URL: /blog/<slug>/. Generated from the title if empty. Keep it short, lowercase, hyphenated, with the main keyword.',
     )
     primary_keyword = models.CharField(
-        "Ana anahtar kelime", max_length=100, validators=[validate_plain],
-        help_text="Bu yazının hedeflediği kelime (ör. toptan yapay gül). Sayfada görünmez; SEO kontrol listesi bununla çalışır.",
+        'Main keyword', max_length=100, validators=[validate_plain],
+        help_text='Keyword this post targets. Not shown on the page; used by the SEO checklist.',
     )
     seo_title = models.CharField(
-        "Sayfa başlığı (title)", max_length=120, blank=True, validators=[validate_plain],
-        help_text="Google'da görünen başlık. İdeal: 30-60 karakter. Boşsa 'H1 | ASPIZ FLOWERS' kullanılır.",
+        'Page title', max_length=120, blank=True, validators=[validate_plain],
+        help_text="Title shown in Google. Ideal: 30-60 characters. If empty, 'H1 | ASPIZ FLOWERS' is used.",
     )
     meta_description = models.CharField(
-        "Meta açıklama", max_length=320, blank=True, validators=[validate_plain],
-        help_text="Google'da başlığın altında görünür. İdeal: 120-160 karakter, ana kelime geçsin. Boşsa özet kullanılır.",
+        'Meta description', max_length=320, blank=True, validators=[validate_plain],
+        help_text='Shown under the title in Google. Ideal: 120-160 characters with the main keyword. Summary is used if empty.',
     )
     excerpt = models.TextField(
-        "Özet", max_length=400, validators=[validate_seo_text],
-        help_text="Liste sayfasında ve yazının girişinde görünen 1-2 cümle (en fazla 400 karakter).",
+        'Summary', max_length=400, validators=[validate_seo_text],
+        help_text='1-2 sentences shown on the list page and post intro (max 400 characters).',
     )
     cover_image = models.ImageField(
-        "Kapak görseli", upload_to="blog/%Y/%m/", blank=True, validators=[validate_image_size],
+        'Cover image', upload_to="blog/%Y/%m/", blank=True, validators=[validate_image_size],
         width_field="cover_width", height_field="cover_height",
-        help_text="Önerilen oran 16:9 (ör. 1600x900). Otomatik WEBP'e çevrilir ve küçültülür; paylaşım (OG) görseli olarak da kullanılır.",
+        help_text='Recommended ratio 16:9 (e.g. 1600x900). Converted to WEBP and resized; also used as the share (OG) image.',
+
     )
     cover_width = models.PositiveIntegerField(null=True, blank=True, editable=False)
     cover_height = models.PositiveIntegerField(null=True, blank=True, editable=False)
     cover_alt = models.CharField(
         "Kapak alt metni", max_length=125, blank=True, validators=[validate_plain],
-        help_text="Görseli anlatan kısa cümle (görme engelliler ve Google için). Kapak görseli varsa zorunlu. En fazla 125 karakter.",
+
+        help_text='Short description of the image (for screen readers and Google). Required with a cover image. Max 125 characters.',
+
     )
     author_name = models.CharField("Yazar", max_length=80, default="ASPIZ FLOWERS", validators=[validate_plain])
     status = models.CharField("Durum", max_length=10, choices=STATUS_CHOICES, default=DRAFT)
     published_at = models.DateTimeField(
-        "Yayın tarihi", null=True, blank=True,
-        help_text="Boşsa 'Yayında' yapıldığında şimdiki zaman yazılır. İleri bir tarih verirseniz o zamana kadar sitede görünmez (zamanlanmış yayın).",
+
+        'Publish date', null=True, blank=True,
+        help_text='If empty, the current time is set when published. A future date keeps the post hidden until then.',
     )
     noindex = models.BooleanField(
-        "Google'da gösterme (noindex)", default=False,
-        help_text="İşaretlenirse sayfa açılır ama arama sonuçlarına ve sitemap'e girmez.",
+        'Hide from Google (noindex)', default=False,
+        help_text='If checked, the page opens but is excluded from search results and the sitemap.',
     )
     canonical_override = models.CharField(
         "Canonical adres (opsiyonel)", max_length=300, blank=True, validators=[validate_link],
-        help_text="Normalde boş bırakın. Aynı içerik başka bir adreste asıl sürümse o adresi (https://... ) yazın.",
+        help_text='Usually leave empty. If the original is at another URL, enter it (https://...).',
     )
     related_products = models.ManyToManyField(
-        "products.Product", blank=True, related_name="blog_posts", verbose_name="İlgili ürünler",
-        help_text="Yazının sonunda link kartı olarak gösterilir (site içi bağlantı = SEO için önemli).",
+        "products.Product", blank=True, related_name="blog_posts", verbose_name='Related products',
+        help_text='Shown as link cards at the end of the post (internal links help SEO).',
     )
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField("Son güncelleme", auto_now=True)
+    updated_at = models.DateTimeField('Last updated', auto_now=True)
+
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, editable=False,
         on_delete=models.SET_NULL, related_name="+",
@@ -167,8 +174,10 @@ class BlogPost(models.Model):
 
     class Meta:
         ordering = ["-published_at", "-created_at"]
-        verbose_name = "blog yazısı"
-        verbose_name_plural = "blog yazıları"
+
+        verbose_name = 'blog post'
+        verbose_name_plural = 'blog posts'
+
 
     def __str__(self):
         return self.title
@@ -177,11 +186,13 @@ class BlogPost(models.Model):
     def clean(self):
         errors = {}
         if self.cover_image and not self.cover_alt.strip():
-            errors["cover_alt"] = "Kapak görseli için alt metni zorunludur."
+
+            errors["cover_alt"] = 'Alt text is required for the cover image.'
         if self.cover_alt and not self.cover_image:
-            errors["cover_alt"] = "Kapak görseli yokken alt metni girilmez."
+            errors["cover_alt"] = 'Do not enter alt text without a cover image.'
         if self.title_accent and self.title_accent not in self.title:
-            errors["title_accent"] = "Vurgulu kısım H1 içinde aynen geçmelidir."
+            errors["title_accent"] = 'The highlighted part must appear in the H1 exactly.'
+
         if errors:
             raise ValidationError(errors)
 
@@ -270,40 +281,43 @@ class BlogBlock(models.Model):
 
     H2, H3, P, UL, OL, IMG, QUOTE = "h2", "h3", "p", "ul", "ol", "img", "quote"
     KIND_CHOICES = [
-        (H2, "H2 başlık (ana bölüm)"),
-        (H3, "H3 başlık (alt bölüm)"),
+
+        (H2, 'H2 heading (main section)'),
+        (H3, 'H3 heading (subsection)'),
         (P, "Paragraf"),
         (UL, "Madde listesi"),
-        (OL, "Numaralı liste"),
-        (IMG, "Görsel"),
-        (QUOTE, "Alıntı / vurgu kutusu"),
+        (OL, 'Numbered list'),
+        (IMG, 'Image'),
+        (QUOTE, 'Quote / highlight box'),
     ]
 
     post = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name="blocks")
-    kind = models.CharField("Tür", max_length=5, choices=KIND_CHOICES, default=P)
+    kind = models.CharField('Type', max_length=5, choices=KIND_CHOICES, default=P)
     text = models.TextField(
-        "Metin", blank=True,
-        help_text="Başlıklarda düz metin. Paragraf/alıntıda boş satırla paragraf ayırın; &lt;strong&gt; &lt;em&gt; &lt;mark&gt; "
-                  "&lt;a href=&quot;/...&quot;&gt; &lt;br&gt; kullanılabilir. Listelerde HER SATIR bir madde olur.",
+        'Text', blank=True,
+        help_text='Plain text in headings. Separate paragraphs with a blank line; &lt;strong&gt; &lt;em&gt; &lt;mark&gt; allowed.',
     )
     image = models.ImageField(
-        "Görsel", upload_to="blog/%Y/%m/", blank=True, validators=[validate_image_size],
+        'Image', upload_to="blog/%Y/%m/", blank=True, validators=[validate_image_size],
         width_field="image_width", height_field="image_height",
-        help_text="Sadece 'Görsel' türünde. Otomatik WEBP'e çevrilir; dosya adı alt metninden üretilir.",
+        help_text="Only for the 'Image' type. Converted to WEBP; file name is made from the alt text.",
+
     )
     image_width = models.PositiveIntegerField(null=True, blank=True, editable=False)
     image_height = models.PositiveIntegerField(null=True, blank=True, editable=False)
     alt = models.CharField(
-        "Alt metni", max_length=125, blank=True, validators=[validate_plain],
-        help_text="'Görsel' türünde zorunlu. Görselde ne olduğunu anlatan kısa cümle (en fazla 125 karakter).",
+
+        'Alt text', max_length=125, blank=True, validators=[validate_plain],
+        help_text="Required for the 'Image' type. Short description of the image (max 125 characters).",
     )
-    caption = models.CharField("Görsel yazısı (opsiyonel)", max_length=200, blank=True, validators=[validate_plain])
-    order = models.PositiveIntegerField("Sıra", default=0, help_text="Küçük sayı önce gelir (10, 20, 30… yazarsanız araya yenisini eklemek kolay olur).")
+    caption = models.CharField('Image caption (optional)', max_length=200, blank=True, validators=[validate_plain])
+    order = models.PositiveIntegerField('Order', default=0, help_text='Smaller numbers come first (using 10, 20, 30 makes inserting easier).')
 
     class Meta:
         ordering = ["order", "id"]
-        verbose_name = "içerik bloğu"
-        verbose_name_plural = "Yazı içeriği (bloklar)"
+        verbose_name = 'content block'
+        verbose_name_plural = 'Post content (blocks)'
+
 
     def __str__(self):
         return f"{self.get_kind_display()}: {plain_text(self.text)[:40]}"
@@ -319,25 +333,31 @@ class BlogBlock(models.Model):
         k = self.kind
         if k in (self.H2, self.H3):
             if not text:
-                raise ValidationError({"text": "Başlık metni boş olamaz."})
+
+                raise ValidationError({"text": 'Heading text cannot be empty.'})
             if len(text) > 120:
-                raise ValidationError({"text": "Başlık en fazla 120 karakter olabilir."})
+                raise ValidationError({"text": 'Heading can be at most 120 characters.'})
+
             try:
                 validate_plain(text)
             except ValidationError as e:
                 raise ValidationError({"text": e.messages})
         elif k in (self.P, self.QUOTE, self.UL, self.OL):
             if not text:
-                raise ValidationError({"text": "Metin boş olamaz."})
+
+                raise ValidationError({"text": 'Text cannot be empty.'})
+
             try:
                 validate_seo_text(text)
             except ValidationError as e:
                 raise ValidationError({"text": e.messages})
         elif k == self.IMG:
             if not self.image:
-                raise ValidationError({"image": "Görsel türünde bir görsel yüklemelisiniz."})
+
+                raise ValidationError({"image": 'The image type requires an image.'})
             if not (self.alt or "").strip():
-                raise ValidationError({"alt": "Görsel için alt metni zorunludur."})
+                raise ValidationError({"alt": 'Alt text is required for the image.'})
+
 
     def save(self, *args, **kwargs):
         if self.kind != self.IMG:
@@ -357,8 +377,10 @@ class BlogOldSlug(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "eski adres (yönlendirme)"
-        verbose_name_plural = "eski adresler (yönlendirme)"
+
+        verbose_name = 'old URL (redirect)'
+        verbose_name_plural = 'old URLs (redirects)'
+
 
     def __str__(self):
         return self.slug
