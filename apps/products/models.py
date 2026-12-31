@@ -40,6 +40,7 @@ class Category(models.Model):
     icon = models.ImageField(upload_to="categories/", blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
     seo_title = models.CharField(
+
         'Page title', max_length=70, blank=True,
         help_text='If empty: Category name | ASPIZ FLOWERS. Ideal 30-60 characters.')
     meta_description = models.CharField(

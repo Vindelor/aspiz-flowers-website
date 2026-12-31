@@ -174,6 +174,7 @@ class HomeSeoContentAdmin(admin.ModelAdmin):
 
     @admin.display(description="Sayfa")
     def page_link(self, obj):
+
         return format_html('<a href="{}" target="_blank" rel="noopener">Open home page in a new tab</a>', reverse("core:home"))
 
 

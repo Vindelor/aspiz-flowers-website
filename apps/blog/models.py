@@ -24,6 +24,7 @@ class BlogSettings(models.Model):
     """/blog/ liste sayfasının SEO alanları (tek kayıt): title, meta, H1, giriş metni."""
 
     seo_title = models.CharField(
+
         'Page title', max_length=120, validators=[validate_plain],
         default="Toptan Yapay Çiçek Blog: Rehberler ve İpuçları | ASPIZ FLOWERS",
         help_text='Title shown in Google results. Ideal: 30-60 characters, including the main keyword.',
@@ -66,12 +67,14 @@ class BlogSettings(models.Model):
     def __str__(self):
         return 'Blog page SEO settings'
 
+
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)
 
     def clean(self):
         if self.h1_accent and self.h1_accent not in self.h1:
+
             raise ValidationError({"h1_accent": 'The highlighted part must appear in the H1 exactly.'})
 
     @property
@@ -91,6 +94,7 @@ class BlogPostQuerySet(models.QuerySet):
 
 class BlogPost(models.Model):
     DRAFT, PUBLISHED = "draft", "published"
+
     STATUS_CHOICES = [(DRAFT, 'Draft (not visible on site)'), (PUBLISHED, 'Published')]
 
     title = models.CharField(
@@ -129,16 +133,20 @@ class BlogPost(models.Model):
         'Cover image', upload_to="blog/%Y/%m/", blank=True, validators=[validate_image_size],
         width_field="cover_width", height_field="cover_height",
         help_text='Recommended ratio 16:9 (e.g. 1600x900). Converted to WEBP and resized; also used as the share (OG) image.',
+
     )
     cover_width = models.PositiveIntegerField(null=True, blank=True, editable=False)
     cover_height = models.PositiveIntegerField(null=True, blank=True, editable=False)
     cover_alt = models.CharField(
         "Kapak alt metni", max_length=125, blank=True, validators=[validate_plain],
+
         help_text='Short description of the image (for screen readers and Google). Required with a cover image. Max 125 characters.',
+
     )
     author_name = models.CharField("Yazar", max_length=80, default="ASPIZ FLOWERS", validators=[validate_plain])
     status = models.CharField("Durum", max_length=10, choices=STATUS_CHOICES, default=DRAFT)
     published_at = models.DateTimeField(
+
         'Publish date', null=True, blank=True,
         help_text='If empty, the current time is set when published. A future date keeps the post hidden until then.',
     )
@@ -156,6 +164,7 @@ class BlogPost(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField('Last updated', auto_now=True)
+
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, editable=False,
         on_delete=models.SET_NULL, related_name="+",
@@ -165,8 +174,10 @@ class BlogPost(models.Model):
 
     class Meta:
         ordering = ["-published_at", "-created_at"]
+
         verbose_name = 'blog post'
         verbose_name_plural = 'blog posts'
+
 
     def __str__(self):
         return self.title
@@ -175,11 +186,13 @@ class BlogPost(models.Model):
     def clean(self):
         errors = {}
         if self.cover_image and not self.cover_alt.strip():
+
             errors["cover_alt"] = 'Alt text is required for the cover image.'
         if self.cover_alt and not self.cover_image:
             errors["cover_alt"] = 'Do not enter alt text without a cover image.'
         if self.title_accent and self.title_accent not in self.title:
             errors["title_accent"] = 'The highlighted part must appear in the H1 exactly.'
+
         if errors:
             raise ValidationError(errors)
 
@@ -268,6 +281,7 @@ class BlogBlock(models.Model):
 
     H2, H3, P, UL, OL, IMG, QUOTE = "h2", "h3", "p", "ul", "ol", "img", "quote"
     KIND_CHOICES = [
+
         (H2, 'H2 heading (main section)'),
         (H3, 'H3 heading (subsection)'),
         (P, "Paragraf"),
@@ -287,10 +301,12 @@ class BlogBlock(models.Model):
         'Image', upload_to="blog/%Y/%m/", blank=True, validators=[validate_image_size],
         width_field="image_width", height_field="image_height",
         help_text="Only for the 'Image' type. Converted to WEBP; file name is made from the alt text.",
+
     )
     image_width = models.PositiveIntegerField(null=True, blank=True, editable=False)
     image_height = models.PositiveIntegerField(null=True, blank=True, editable=False)
     alt = models.CharField(
+
         'Alt text', max_length=125, blank=True, validators=[validate_plain],
         help_text="Required for the 'Image' type. Short description of the image (max 125 characters).",
     )
@@ -301,6 +317,7 @@ class BlogBlock(models.Model):
         ordering = ["order", "id"]
         verbose_name = 'content block'
         verbose_name_plural = 'Post content (blocks)'
+
 
     def __str__(self):
         return f"{self.get_kind_display()}: {plain_text(self.text)[:40]}"
@@ -316,25 +333,31 @@ class BlogBlock(models.Model):
         k = self.kind
         if k in (self.H2, self.H3):
             if not text:
+
                 raise ValidationError({"text": 'Heading text cannot be empty.'})
             if len(text) > 120:
                 raise ValidationError({"text": 'Heading can be at most 120 characters.'})
+
             try:
                 validate_plain(text)
             except ValidationError as e:
                 raise ValidationError({"text": e.messages})
         elif k in (self.P, self.QUOTE, self.UL, self.OL):
             if not text:
+
                 raise ValidationError({"text": 'Text cannot be empty.'})
+
             try:
                 validate_seo_text(text)
             except ValidationError as e:
                 raise ValidationError({"text": e.messages})
         elif k == self.IMG:
             if not self.image:
+
                 raise ValidationError({"image": 'The image type requires an image.'})
             if not (self.alt or "").strip():
                 raise ValidationError({"alt": 'Alt text is required for the image.'})
+
 
     def save(self, *args, **kwargs):
         if self.kind != self.IMG:
@@ -354,8 +377,10 @@ class BlogOldSlug(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+
         verbose_name = 'old URL (redirect)'
         verbose_name_plural = 'old URLs (redirects)'
+
 
     def __str__(self):
         return self.slug
